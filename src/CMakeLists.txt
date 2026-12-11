@@ -1,0 +1,2 @@
+add_executable(drunk_vacuum main.cpp)
+pico_add_extra_outputs(drunk_vacuum)

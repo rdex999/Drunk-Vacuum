@@ -1,0 +1,2 @@
+add_executable(servo_control main.cpp)
+pico_add_extra_outputs(servo_control)
