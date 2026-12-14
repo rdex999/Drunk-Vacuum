@@ -1,3 +1,4 @@
 add_executable(servo_control main.cpp)
 pico_add_extra_outputs(servo_control)
 target_compile_definitions(servo_control PRIVATE PICO_STDIO_USB_CONNECT_WAIT_TIMEOUT_MS=-1)
+target_link_libraries(servo_control PRIVATE lib pico_stdlib)

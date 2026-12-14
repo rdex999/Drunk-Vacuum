@@ -10,12 +10,14 @@ project(drunk_vacuum)
 
 pico_sdk_init()
 
-link_libraries(pico_stdlib pico_cyw43_arch_none hardware_pwm hardware_clocks)
-
+add_subdirectory(lib)
 add_subdirectory(src)
 add_subdirectory(control/servo)
 
 if(TARGET tinyusb_device)
+    pico_enable_stdio_usb(lib 1)
+    pico_enable_stdio_uart(lib 0)
+
     pico_enable_stdio_usb(drunk_vacuum 1)
     pico_enable_stdio_uart(drunk_vacuum 0)
 

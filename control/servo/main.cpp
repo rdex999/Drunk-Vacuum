@@ -17,33 +17,13 @@
  */
 
 #include <iostream>
-
-#include <cmath>
-#include <hardware/clocks.h>
 #include <pico/stdlib.h>
-#include <hardware/pwm.h>
 
-static uint32_t pwm_setup_freq(uint slice, float freq_hz)
-{
-	const auto sys_clock = static_cast<float>(clock_get_hz(clk_sys));
+#include "pwm/pwm_manager.hpp"
 
-	const float divider = std::max(1.0f, sys_clock / (freq_hz * 65536.0f));
+using namespace drunk_vacuum;
 
-	const uint32_t wrap = static_cast<uint32_t>(sys_clock / (divider * freq_hz)) - 1;
-
-	pwm_set_clkdiv(slice, divider);
-	pwm_set_wrap(slice, wrap);
-
-	return wrap;
-}
-
-static void pwm_set_duty(uint gpio, uint32_t wrap, float duty)
-{
-	const float level = std::round(static_cast<float>(wrap) * duty);
-	pwm_set_gpio_level(gpio, static_cast<uint16_t>(level));
-}
-
-static void position_servo(uint gpio, uint32_t wrap, float degrees)
+static float servo_duty(float degrees)
 {
 	constexpr float max_rotation = 270.0;
 	constexpr float usec_start = 500;
@@ -52,9 +32,13 @@ static void position_servo(uint gpio, uint32_t wrap, float degrees)
 
 	const float frac = degrees / max_rotation;
 	const float usec = (usec_end - usec_start) * frac + usec_start;
-	const float duty = usec / cycle_usec;
 
-	pwm_set_duty(gpio, wrap, duty);
+	return usec / cycle_usec;
+}
+
+static void position_servo(const Pwm& pwm, float degrees)
+{
+	pwm.set_duty(servo_duty(degrees));
 }
 
 int main()
@@ -77,14 +61,11 @@ int main()
 		}
 	}
 
-	gpio_set_function(pin, GPIO_FUNC_PWM);
-	const uint slice = pwm_gpio_to_slice_num(pin);
-	const uint32_t wrap = pwm_setup_freq(slice, 50);
-
-	std::cout << "Using servo on pin " << pin << ". Slice " << slice << ", wrap " << wrap << std::endl;
+	std::cout << "Using servo on pin " << pin << std::endl;
 	std::cout << "Initial position 135." << std::endl;
-	position_servo(pin, wrap, 135);
-	pwm_set_enabled(slice, true);
+
+	PwmManager pwm_manager;
+	Pwm servo_pwm = pwm_manager.allocate(pin, 50, servo_duty(135));
 
 	while (true)
 	{
@@ -108,7 +89,7 @@ int main()
 			continue;
 		}
 
-		position_servo(pin, wrap, position);
+		position_servo(servo_pwm, position);
 		std::cout << "Positioned servo to " << position << " degrees." << std::endl;
 	}
 	return 0;
