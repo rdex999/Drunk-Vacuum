@@ -20,7 +20,7 @@
 #include <iostream>
 #include <hardware/pwm.h>
 
-#include "pwm/pwm.hpp"
+#include "dv_lib/pwm.hpp"
 
 namespace drunk_vacuum
 {

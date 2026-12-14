@@ -17,8 +17,13 @@
  */
 
 #include <iostream>
-#include "pico/stdlib.h"
-#include "pico/cyw43_arch.h"
+#include <pico/stdlib.h>
+#include <pico/cyw43_arch.h>
+
+#include "dv_lib/l298n.hpp"
+#include "dv_lib/pwm_manager.hpp"
+
+using namespace drunk_vacuum;
 
 int main()
 {
@@ -29,11 +34,23 @@ int main()
 		return error;
 	}
 
-	int led_on = true;
+	constexpr uint gpio_in1 = 9;
+	constexpr uint gpio_in2 = 8;
+	constexpr uint gpio_ena = 5;
+
+	PwmManager pwm_manager;
+
+	l298n driver(pwm_manager, gpio_ena, gpio_in1, gpio_in2, 7, 6, 4, true);
+
+	driver.spin_a(1);
+
+	bool led_on = true;
 	while (true)
 	{
 		std::cout << "Hello world!\nLED: " << led_on << "\n" << std::endl;
 		cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
+		// ena.set_duty(100 * static_cast<float>(led_on));
+
 		led_on ^= 1;
 		sleep_ms(1000);
 	}

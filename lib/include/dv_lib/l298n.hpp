@@ -17,29 +17,30 @@
  */
 
 #pragma once
-
-#include <iostream>
-#include "pwm.hpp"
+#include "pwm_manager.hpp"
 
 namespace drunk_vacuum
 {
-struct Slice
-{
-	static constexpr float free_slice_divider = -1;
-
-	float divider = free_slice_divider;
-	bool channel_free[2] {true, true};
-};
-
-class PwmManager
+class l298n
 {
 public:
-	Pwm allocate(uint gpio, float freq_hz, float duty);
+	l298n(PwmManager& pwm_manager, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio, uint in4_gpio, uint enb_gpio, bool direction_flip = false);
+
+	void spin_a(float speed_frac) const;
+	void spin_b(float speed_frac) const;
+	void spin(uint motor, float speed_frac) const;
 
 private:
-	Slice slices_[8] {};
+	static constexpr float en_pwm_freq_hz = 8000;
 
-	static float best_divider(float freq_hz);
-	static uint32_t calc_wrap(float divider, float freq_hz);
+	bool direction_flip_ = false;
+	Pwm ena_;
+	Pwm enb_;
+	uint in1_gpio_;
+	uint in2_gpio_;
+	uint in3_gpio_;
+	uint in4_gpio_;
+
+	void set_direction(uint motor, bool forward) const;
 };
 }

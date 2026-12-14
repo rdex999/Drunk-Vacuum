@@ -19,7 +19,7 @@
 #include <iostream>
 #include <pico/stdlib.h>
 
-#include "servo/servo.hpp"
+#include "dv_lib/servo.hpp"
 
 using namespace drunk_vacuum;
 

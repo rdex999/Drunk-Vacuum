@@ -20,7 +20,7 @@
 
 #include <pico/stdlib.h>
 
-#include "pwm/pwm_manager.hpp"
+#include "pwm_manager.hpp"
 
 namespace drunk_vacuum
 {
