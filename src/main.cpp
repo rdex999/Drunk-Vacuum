@@ -40,9 +40,11 @@ int main()
 
 	PwmManager pwm_manager;
 
-	l298n driver(pwm_manager, gpio_ena, gpio_in1, gpio_in2, 7, 6, 4, true);
+	l298n driver(pwm_manager, gpio_ena, gpio_in1, gpio_in2, 7, 6, 4);
+	driver.flip_dir_a();
 
 	driver.spin_a(1);
+	driver.spin_b(1);
 
 	bool led_on = true;
 	while (true)

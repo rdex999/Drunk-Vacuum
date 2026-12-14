@@ -23,8 +23,8 @@
 namespace drunk_vacuum
 {
 l298n::l298n(PwmManager& pwm_manager, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio,
-	uint in4_gpio, uint enb_gpio, bool direction_flip)
-		: direction_flip_(direction_flip), ena_(pwm_manager.allocate(ena_gpio, en_pwm_freq_hz, 0)),
+	uint in4_gpio, uint enb_gpio)
+		: ena_(pwm_manager.allocate(ena_gpio, en_pwm_freq_hz, 0)),
 			enb_(pwm_manager.allocate(enb_gpio, en_pwm_freq_hz, 0)),
 			in1_gpio_(in1_gpio), in2_gpio_(in2_gpio), in3_gpio_(in3_gpio), in4_gpio_(in4_gpio)
 {
@@ -63,17 +63,27 @@ void l298n::spin(uint motor, float speed_frac) const
 	}
 }
 
+void l298n::flip_dir_a()
+{
+	direction_a ^= true;
+}
+
+void l298n::flip_dir_b()
+{
+	direction_b ^= true;
+}
+
 void l298n::set_direction(uint motor, bool forward) const
 {
 	if (motor == 0)
 	{
-		gpio_put(in1_gpio_, forward ^ direction_flip_);
-		gpio_put(in2_gpio_, !forward ^ direction_flip_);
+		gpio_put(in1_gpio_, forward ^ direction_a);
+		gpio_put(in2_gpio_, !forward ^ direction_a);
 	}
 	else
 	{
-		gpio_put(in1_gpio_, !forward ^ direction_flip_);
-		gpio_put(in2_gpio_, forward ^ direction_flip_);
+		gpio_put(in3_gpio_, !forward ^ direction_b);
+		gpio_put(in4_gpio_, forward ^ direction_b);
 	}
 }
 }

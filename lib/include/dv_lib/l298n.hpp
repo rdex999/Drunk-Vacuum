@@ -24,16 +24,20 @@ namespace drunk_vacuum
 class l298n
 {
 public:
-	l298n(PwmManager& pwm_manager, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio, uint in4_gpio, uint enb_gpio, bool direction_flip = false);
+	l298n(PwmManager& pwm_manager, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio, uint in4_gpio, uint enb_gpio);
 
 	void spin_a(float speed_frac) const;
 	void spin_b(float speed_frac) const;
 	void spin(uint motor, float speed_frac) const;
 
+	void flip_dir_a();
+	void flip_dir_b();
+
 private:
 	static constexpr float en_pwm_freq_hz = 8000;
 
-	bool direction_flip_ = false;
+	bool direction_a = false;
+	bool direction_b = false;
 	Pwm ena_;
 	Pwm enb_;
 	uint in1_gpio_;
