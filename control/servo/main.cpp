@@ -19,31 +19,14 @@
 #include <iostream>
 #include <pico/stdlib.h>
 
-#include "pwm/pwm_manager.hpp"
+#include "servo/servo.hpp"
 
 using namespace drunk_vacuum;
-
-static float servo_duty(float degrees)
-{
-	constexpr float max_rotation = 270.0;
-	constexpr float usec_start = 500;
-	constexpr float usec_end = 2500;
-	constexpr float cycle_usec = 20 * 1000;
-
-	const float frac = degrees / max_rotation;
-	const float usec = (usec_end - usec_start) * frac + usec_start;
-
-	return usec / cycle_usec;
-}
-
-static void position_servo(const Pwm& pwm, float degrees)
-{
-	pwm.set_duty(servo_duty(degrees));
-}
 
 int main()
 {
 	stdio_init_all();
+	PwmManager pwm_manager;
 
 	uint pin;
 	while (true)
@@ -64,8 +47,7 @@ int main()
 	std::cout << "Using servo on pin " << pin << std::endl;
 	std::cout << "Initial position 135." << std::endl;
 
-	PwmManager pwm_manager;
-	Pwm servo_pwm = pwm_manager.allocate(pin, 50, servo_duty(135));
+	const Servo servo = Servo::create_sg90_270deg(pwm_manager, pin, 135);
 
 	while (true)
 	{
@@ -89,7 +71,7 @@ int main()
 			continue;
 		}
 
-		position_servo(servo_pwm, position);
+		servo.position(position);
 		std::cout << "Positioned servo to " << position << " degrees." << std::endl;
 	}
 	return 0;

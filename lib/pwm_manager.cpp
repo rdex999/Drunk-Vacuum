@@ -31,8 +31,9 @@ Pwm PwmManager::allocate(uint gpio, float freq_hz, float duty)
 	const float divider = best_divider(freq_hz);
 	const uint32_t wrap = calc_wrap(divider, freq_hz);
 
+	/* TODO: Handle errors */
 	if (slices_[slice_num].divider != divider && slices_[slice_num].divider != Slice::free_slice_divider)
-		panic("Unmatched frequency.");
+		panic("Unmatched slice frequency.");
 
 	if (!slices_[slice_num].channel_free[channel])
 		panic("Channel already allocated.");
