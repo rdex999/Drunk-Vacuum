@@ -20,6 +20,7 @@
 #include <pico/stdlib.h>
 #include <pico/cyw43_arch.h>
 
+#include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/l298n.hpp"
 #include "dv_lib/pwm_manager.hpp"
 
@@ -40,21 +41,26 @@ int main()
 
 	PwmManager pwm_manager;
 
+	EncodedMotor::load_pio();
 	l298n driver(pwm_manager, gpio_ena, gpio_in1, gpio_in2, 7, 6, 4);
 	driver.flip_dir_a();
 
-	driver.spin_a(1);
-	driver.spin_b(1);
+	EncodedMotor left(driver, 0, 18);
+	EncodedMotor right(driver, 1, 20);
+
 
 	bool led_on = true;
 	while (true)
 	{
-		std::cout << "Hello world!\nLED: " << led_on << "\n" << std::endl;
+		// std::cout << "Hello world!\nLED: " << led_on << "\n" << std::endl;
 		cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
 		// ena.set_duty(100 * static_cast<float>(led_on));
 
 		led_on ^= 1;
-		sleep_ms(1000);
+		// sleep_ms(1000);
+		std::cout << "LEFT ON:\t " << left.count() << std::endl;
+		std::cout << "RIGHT ON:\t " << right.count() << "\n" << std::endl;
+		sleep_ms(1000 / 10);
 	}
 
 	return 0;

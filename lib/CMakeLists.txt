@@ -7,6 +7,9 @@ add_library(lib STATIC
     include/dv_lib/servo.hpp
     l298n.cpp
     include/dv_lib/l298n.hpp
+    encoded_motor.cpp
+    include/dv_lib/encoded_motor.hpp
 )
 target_include_directories(lib PUBLIC include)
-target_link_libraries(lib PUBLIC pico_stdlib hardware_pwm hardware_clocks)
+target_link_libraries(lib PUBLIC pico_stdlib hardware_pwm hardware_clocks hardware_pio)
+pico_generate_pio_header(lib ${CMAKE_CURRENT_LIST_DIR}/quadrature_encoder.pio)
