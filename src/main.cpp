@@ -50,20 +50,50 @@ int main()
 	left.flip_read_direction();
 	right.flip_read_direction();
 
-	bool led_on = true;
+	bool spin = true;
+	float rpm = 70;
+	left.spin_at_rpm(0);
+	// left.spin_at_duty(1);
+
+	// bool led_on = true;
+	uint64_t last = time_us_64();
+	float revs = 0;
+	uint64_t reach = 0;
+	const float tick_ms = 1000.0f / 50.0f;
 	while (true)
 	{
-		// std::cout << "Hello world!\nLED: " << led_on << "\n" << std::endl;
-		cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
-		// ena.set_duty(100 * static_cast<float>(led_on));
+		// if (time_us_64() - last >= 1 * 60 * 1000000)
+		// {
+		// 	if (revs == 0)
+		// 		revs = left.revolutions();
+		// 	std::cout << "REVOLUTIONS " << revs << std::endl;
+		// }
 
-		led_on ^= 1;
-		// sleep_ms(1000);
+		// std::cout << left.delta_revolutions() / (tick_ms / 1000.0f / 60.0f) << std::endl;
 
-		std::cout << "LEFT ON:\t " << left.revolutions() << std::endl;
-		std::cout << "RIGHT ON:\t " << right.revolutions() << "\n" << std::endl;
-		// std::cout << left.count() << std::endl;
-		sleep_ms(1000 / 10);
+
+		// cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
+		// led_on ^= 1;
+
+		if (time_us_64() - last > 5 * 1000000)
+		{
+			last = time_us_64();
+			left.spin_at_rpm(rpm * static_cast<float>(spin));
+			spin ^= true;
+			reach = 0;
+		}
+
+		if (left.get_rpm() >= rpm - 1)
+		{
+			if (reach == 0)
+				reach = time_us_64();
+
+			std::cout << "REACHED BY " << static_cast<float>(reach - last) / 1000000.0f << std::endl;
+		}
+
+		left.tick();
+		right.tick();
+		sleep_ms(static_cast<uint32_t>(tick_ms));
 	}
 
 	return 0;

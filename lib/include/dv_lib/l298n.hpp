@@ -34,7 +34,7 @@ public:
 	void flip_dir_b();
 
 private:
-	static constexpr float en_pwm_freq_hz = 8000;
+	static constexpr float en_pwm_freq_hz = 15000;
 
 	bool direction_a = false;
 	bool direction_b = false;

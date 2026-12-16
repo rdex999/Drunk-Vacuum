@@ -27,9 +27,9 @@ static auto pio_s = pio0;
 
 namespace drunk_vacuum
 {
-EncodedMotor::EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float reduction_ratio, uint ticks_per_motor_spin)
+EncodedMotor::EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin)
 	: driver_(driver), driver_channel_(channel), enc_a_gpio_(enc_first_gpio), enc_b_gpio_(enc_first_gpio + 1),
-		reduction_ratio_(reduction_ratio), ticks_per_motor_spin_(ticks_per_motor_spin)
+		max_rpm_(max_rpm), reduction_ratio_(reduction_ratio), ticks_per_motor_spin_(ticks_per_motor_spin)
 {
 	/* TODO: Handle errors */
 	state_machine_ = pio_claim_unused_sm(pio_s, false);
@@ -50,7 +50,7 @@ void EncodedMotor::load_pio()
 
 EncodedMotor EncodedMotor::create_jga25_370_77rpm(l298n& driver, uint channel, uint enc_first_gpio)
 {
-	return { driver, channel, enc_first_gpio, 78, 11 };
+	return { driver, channel, enc_first_gpio, 77, 78, 11 };
 }
 
 void EncodedMotor::flip_read_direction()
@@ -58,17 +58,26 @@ void EncodedMotor::flip_read_direction()
 	count_direction_ *= -1;
 }
 
+void EncodedMotor::tick()
+{
+	dt_us_ = time_us_64() - last_tick_us_;
+
+	if (requested_rpm_ != no_rpm_val)
+		rpm_pi_duty();
+
+	current_count_ = count();
+	last_tick_us_ = time_us_64();
+}
+
 int32_t EncodedMotor::count() const
 {
 	return quadrature_encoder_get_count(pio_s, state_machine_) * count_direction_;
 }
 
-int32_t EncodedMotor::delta_count()
+int32_t EncodedMotor::delta_count() const
 {
 	const int32_t cnt = count();
 	const int32_t old_cnt = current_count_;
-	current_count_ = cnt;
-	last_change_us_ = time_us_64();
 	return cnt - old_cnt;
 }
 
@@ -77,25 +86,54 @@ float EncodedMotor::revolutions() const
 	return count_to_revolutions(count());
 }
 
-float EncodedMotor::delta_revolutions()
+void EncodedMotor::spin_at_rpm(float rpm)
+{
+	requested_rpm_ = rpm;
+	integral_error_ = 0;
+}
+
+void EncodedMotor::spin_at_duty(float duty)
+{
+	driver_.spin(driver_channel_, duty);
+	requested_rpm_ = no_rpm_val;
+}
+
+float EncodedMotor::delta_revolutions() const
 {
 	return count_to_revolutions(delta_count());
 }
 
-float EncodedMotor::get_rpm()
+float EncodedMotor::get_rpm() const
 {
-	const uint64_t now = time_us_64();
-	const uint64_t prev_time = last_change_us_;
-	const uint32_t dt_ms = (now - prev_time) / 1000;
-
+	const float dt_min = static_cast<float>(dt_us_) / 1000000.0f / 60.0f;
 	const float rounds = delta_revolutions();
-
-	return rounds / static_cast<float>(dt_ms);
+	return rounds / dt_min;
 }
 
 float EncodedMotor::count_to_revolutions(int32_t cnt) const
 {
 	const float r = 1.0f / reduction_ratio_;
 	return ((static_cast<float>(cnt) / static_cast<float>(ticks_per_motor_spin_)) * r) / 4.0f;
+}
+
+void EncodedMotor::rpm_pi_duty()
+{
+	constexpr float kp = 1.3;
+	constexpr float ki = 17;
+
+	const float dt_sec = static_cast<float>(dt_us_) / 1000000.0f;
+	const float actual_rpm = get_rpm();
+	const float error = requested_rpm_ / max_rpm_ - actual_rpm / max_rpm_;
+	const float integral = integral_error_ + error * dt_sec;
+
+	const float output = kp * error + ki * integral;
+
+	if ((integral < integral_error_ && output >= -1.0f) || (integral > integral_error_ && output <= 1.0f))
+		integral_error_ = integral;
+
+	driver_.spin(driver_channel_, std::clamp(output, -1.0f, 1.0f));
+
+	// std::cout << "INTEGRAL: " << integral << std::endl;
+	// std::cout << "DUTY: " << output << "\n" << std::endl;
 }
 }

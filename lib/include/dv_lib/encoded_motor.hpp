@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include <cfloat>
+
 #include "l298n.hpp"
 
 namespace drunk_vacuum
@@ -25,39 +27,46 @@ namespace drunk_vacuum
 class EncodedMotor
 {
 public:
-	EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float reduction_ratio, uint ticks_per_motor_spin);
+	EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin);
 
 	static void load_pio();
 
 	static EncodedMotor create_jga25_370_77rpm(l298n& driver, uint channel, uint enc_first_gpio);
 
 	void flip_read_direction();
+
+	void tick();
+
 	[[nodiscard]] int32_t count() const;
-	int32_t delta_count();
-
 	[[nodiscard]] float revolutions() const;
-	float delta_revolutions();
-
-	/**
-	 * Get the speed of the motor.
-	 * @note Uses the delta_count() method.
-	 * @return The current speed of the motor in round/sec.
-	 */
-	float get_rpm();
+	[[nodiscard]] int32_t delta_count() const;
+	[[nodiscard]] float delta_revolutions() const;
+	[[nodiscard]] float get_rpm() const;
+	void spin_at_rpm(float rpm);
+	void spin_at_duty(float duty);
 
 	[[nodiscard]] float count_to_revolutions(int32_t cnt) const;
 
 private:
+	static constexpr float no_rpm_val = FLT_MAX;
+
 	l298n& driver_;
 	const uint driver_channel_;
 	const uint enc_a_gpio_;
 	const uint enc_b_gpio_;
 	int state_machine_;
-	int32_t current_count_ = 0;
-	int32_t count_direction_ = 1;
-	uint64_t last_change_us_ = 0;
-
+	float max_rpm_;
 	float reduction_ratio_;
 	uint ticks_per_motor_spin_;
+
+	int32_t current_count_ = 0;
+	int32_t count_direction_ = 1;
+	uint64_t last_tick_us_ = 0;
+	uint64_t dt_us_ = 1;
+	float requested_rpm_ = no_rpm_val;
+
+	float integral_error_ = 0;
+
+	void rpm_pi_duty();
 };
 }
