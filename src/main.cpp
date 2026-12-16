@@ -45,9 +45,10 @@ int main()
 	l298n driver(pwm_manager, gpio_ena, gpio_in1, gpio_in2, 7, 6, 4);
 	driver.flip_dir_a();
 
-	EncodedMotor left(driver, 0, 18);
-	EncodedMotor right(driver, 1, 20);
-
+	EncodedMotor left = EncodedMotor::create_jga25_370_77rpm(driver, 0, 18);
+	EncodedMotor right = EncodedMotor::create_jga25_370_77rpm(driver, 1, 20);
+	left.flip_read_direction();
+	right.flip_read_direction();
 
 	bool led_on = true;
 	while (true)
@@ -58,8 +59,10 @@ int main()
 
 		led_on ^= 1;
 		// sleep_ms(1000);
-		std::cout << "LEFT ON:\t " << left.count() << std::endl;
-		std::cout << "RIGHT ON:\t " << right.count() << "\n" << std::endl;
+
+		std::cout << "LEFT ON:\t " << left.revolutions() << std::endl;
+		std::cout << "RIGHT ON:\t " << right.revolutions() << "\n" << std::endl;
+		// std::cout << left.count() << std::endl;
 		sleep_ms(1000 / 10);
 	}
 

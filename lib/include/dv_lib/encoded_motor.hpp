@@ -25,16 +25,27 @@ namespace drunk_vacuum
 class EncodedMotor
 {
 public:
-	EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio);
+	EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float reduction_ratio, uint ticks_per_motor_spin);
 
 	static void load_pio();
 
-	EncodedMotor create_jga25_370_77rpm();	/* One motor turn has 11 signals */
+	static EncodedMotor create_jga25_370_77rpm(l298n& driver, uint channel, uint enc_first_gpio);
 
+	void flip_read_direction();
 	[[nodiscard]] int32_t count() const;
-	int32_t get_change();
+	int32_t delta_count();
 
-	/* TODO: Add spin() methods by rpm, and a tick() method. */
+	[[nodiscard]] float revolutions() const;
+	float delta_revolutions();
+
+	/**
+	 * Get the speed of the motor.
+	 * @note Uses the delta_count() method.
+	 * @return The current speed of the motor in round/sec.
+	 */
+	float get_rpm();
+
+	[[nodiscard]] float count_to_revolutions(int32_t cnt) const;
 
 private:
 	l298n& driver_;
@@ -43,5 +54,10 @@ private:
 	const uint enc_b_gpio_;
 	int state_machine_;
 	int32_t current_count_ = 0;
+	int32_t count_direction_ = 1;
+	uint64_t last_change_us_ = 0;
+
+	float reduction_ratio_;
+	uint ticks_per_motor_spin_;
 };
 }

@@ -21,12 +21,15 @@
 #include <hardware/pio.h>
 #include <quadrature_encoder.pio.h>
 
+#include <hardware/timer.h>
+
 static auto pio_s = pio0;
 
 namespace drunk_vacuum
 {
-EncodedMotor::EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio)
-	: driver_(driver), driver_channel_(channel), enc_a_gpio_(enc_first_gpio), enc_b_gpio_(enc_first_gpio + 1)
+EncodedMotor::EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float reduction_ratio, uint ticks_per_motor_spin)
+	: driver_(driver), driver_channel_(channel), enc_a_gpio_(enc_first_gpio), enc_b_gpio_(enc_first_gpio + 1),
+		reduction_ratio_(reduction_ratio), ticks_per_motor_spin_(ticks_per_motor_spin)
 {
 	/* TODO: Handle errors */
 	state_machine_ = pio_claim_unused_sm(pio_s, false);
@@ -45,16 +48,54 @@ void EncodedMotor::load_pio()
 	pio_add_program_at_offset(pio_s, &quadrature_encoder_program, 0);
 }
 
-int32_t EncodedMotor::count() const
+EncodedMotor EncodedMotor::create_jga25_370_77rpm(l298n& driver, uint channel, uint enc_first_gpio)
 {
-	return quadrature_encoder_get_count(pio_s, state_machine_);
+	return { driver, channel, enc_first_gpio, 78, 11 };
 }
 
-int32_t EncodedMotor::get_change()
+void EncodedMotor::flip_read_direction()
+{
+	count_direction_ *= -1;
+}
+
+int32_t EncodedMotor::count() const
+{
+	return quadrature_encoder_get_count(pio_s, state_machine_) * count_direction_;
+}
+
+int32_t EncodedMotor::delta_count()
 {
 	const int32_t cnt = count();
 	const int32_t old_cnt = current_count_;
 	current_count_ = cnt;
+	last_change_us_ = time_us_64();
 	return cnt - old_cnt;
+}
+
+float EncodedMotor::revolutions() const
+{
+	return count_to_revolutions(count());
+}
+
+float EncodedMotor::delta_revolutions()
+{
+	return count_to_revolutions(delta_count());
+}
+
+float EncodedMotor::get_rpm()
+{
+	const uint64_t now = time_us_64();
+	const uint64_t prev_time = last_change_us_;
+	const uint32_t dt_ms = (now - prev_time) / 1000;
+
+	const float rounds = delta_revolutions();
+
+	return rounds / static_cast<float>(dt_ms);
+}
+
+float EncodedMotor::count_to_revolutions(int32_t cnt) const
+{
+	const float r = 1.0f / reduction_ratio_;
+	return ((static_cast<float>(cnt) / static_cast<float>(ticks_per_motor_spin_)) * r) / 4.0f;
 }
 }
