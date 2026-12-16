@@ -21,6 +21,8 @@
 #include <pico/cyw43_arch.h>
 
 #include "dv_lib/encoded_motor.hpp"
+#include "dv_lib/hc_sr04.hpp"
+#include "dv_lib/isr_manager.hpp"
 #include "dv_lib/l298n.hpp"
 #include "dv_lib/pwm_manager.hpp"
 
@@ -50,45 +52,27 @@ int main()
 	left.flip_read_direction();
 	right.flip_read_direction();
 
-	bool spin = true;
-	float rpm = 70;
-	left.spin_at_rpm(0);
-	// left.spin_at_duty(1);
+	HcSr04 hc_sr04(16, 17);
+	IsrManager::init(&hc_sr04);
 
-	// bool led_on = true;
-	uint64_t last = time_us_64();
-	float revs = 0;
-	uint64_t reach = 0;
-	const float tick_ms = 1000.0f / 50.0f;
+	constexpr float tick_ms = 1000.0f / 50;
 	while (true)
 	{
-		// if (time_us_64() - last >= 1 * 60 * 1000000)
-		// {
-		// 	if (revs == 0)
-		// 		revs = left.revolutions();
-		// 	std::cout << "REVOLUTIONS " << revs << std::endl;
-		// }
-
-		// std::cout << left.delta_revolutions() / (tick_ms / 1000.0f / 60.0f) << std::endl;
-
-
-		// cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
-		// led_on ^= 1;
-
-		if (time_us_64() - last > 5 * 1000000)
+		const HcSr04::state state = hc_sr04.get_state();
+		switch (state)
 		{
-			last = time_us_64();
-			left.spin_at_rpm(rpm * static_cast<float>(spin));
-			spin ^= true;
-			reach = 0;
-		}
+		case HcSr04::state::NOT_STARTED:
+		case HcSr04::state::TIMEOUT:
+			std::cout << "Timeout" << std::endl;
+			hc_sr04.start_measure();
+			break;
 
-		if (left.get_rpm() >= rpm - 1)
-		{
-			if (reach == 0)
-				reach = time_us_64();
+		case HcSr04::state::WAITING:
+			break;
 
-			std::cout << "REACHED BY " << static_cast<float>(reach - last) / 1000000.0f << std::endl;
+		default:
+			std::cout << "Measured " << (hc_sr04.read_measure_mm() / 10.0f) << " cm" << std::endl;
+			hc_sr04.start_measure();
 		}
 
 		left.tick();
