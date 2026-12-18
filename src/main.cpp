@@ -21,6 +21,7 @@
 #include <pico/cyw43_arch.h>
 
 #include "gpio.hpp"
+#include "../lib/cinderson_vacuum.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
 #include "dv_lib/isr_manager.hpp"
@@ -56,10 +57,16 @@ int main()
 	right.flip_read_direction();
 
 	HcSr04 hc_sr04(gpio::HCSR04_TRIG, gpio::HCSR04_ECHO);
+
+	CindersonVacuum vacuum(pwm_manager, gpio::VACUUM_PWM, gpio::VACUUM_ENABLE);
+
 	IsrManager::init(&hc_sr04);
 
-	l293d.spin_a(1);
-	l293d.spin_b(1);
+	// l293d.spin_a(1);
+	// l293d.spin_b(1);
+
+	vacuum.power(0.4);
+	sleep_ms(4000);
 
 	constexpr float tick_ms = 1000.0f / 50;
 	while (true)
