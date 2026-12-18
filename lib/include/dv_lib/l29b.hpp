@@ -21,10 +21,11 @@
 
 namespace drunk_vacuum
 {
-class l298n
+/** l29b - *Both* l298n and l293d drivers. */
+class l29b
 {
 public:
-	l298n(PwmManager& pwm_manager, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio, uint in4_gpio, uint enb_gpio);
+	l29b(PwmManager& pwm_manager, float freq_hz, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio, uint in4_gpio, uint enb_gpio);
 
 	void spin_a(float speed_frac) const;
 	void spin_b(float speed_frac) const;
@@ -33,9 +34,10 @@ public:
 	void flip_dir_a();
 	void flip_dir_b();
 
+	static constexpr float l298n_freq_hz = 15000;
+	static constexpr float l293d_freq_hz = 50;
 private:
-	static constexpr float en_pwm_freq_hz = 15000;
-
+	const float frequency_hz_;
 	bool direction_a = false;
 	bool direction_b = false;
 	Pwm ena_;

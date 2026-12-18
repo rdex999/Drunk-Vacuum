@@ -5,8 +5,8 @@ add_library(lib STATIC
     include/dv_lib/pwm.hpp
     servo.cpp
     include/dv_lib/servo.hpp
-    l298n.cpp
-    include/dv_lib/l298n.hpp
+        l29b.cpp
+        include/dv_lib/l29b.hpp
     encoded_motor.cpp
     include/dv_lib/encoded_motor.hpp
     hc_sr04.cpp

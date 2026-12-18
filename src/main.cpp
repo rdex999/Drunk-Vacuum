@@ -20,10 +20,11 @@
 #include <pico/stdlib.h>
 #include <pico/cyw43_arch.h>
 
+#include "gpio.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
 #include "dv_lib/isr_manager.hpp"
-#include "dv_lib/l298n.hpp"
+#include "dv_lib/l29b.hpp"
 #include "dv_lib/pwm_manager.hpp"
 
 using namespace drunk_vacuum;
@@ -37,43 +38,33 @@ int main()
 		return error;
 	}
 
-	constexpr uint gpio_in1 = 9;
-	constexpr uint gpio_in2 = 8;
-	constexpr uint gpio_ena = 5;
-
 	PwmManager pwm_manager;
 
 	EncodedMotor::load_pio();
-	l298n driver(pwm_manager, gpio_ena, gpio_in1, gpio_in2, 7, 6, 4);
-	driver.flip_dir_a();
+	l29b drive_driver(pwm_manager, l29b::l298n_freq_hz, gpio::LEFT_DRIVE_ENA, gpio::LEFT_DRIVE_IN1, gpio::LEFT_DRIVE_IN2,
+		gpio::RIGHT_DRIVE_IN3, gpio::RIGHT_DRIVE_IN4, gpio::RIGHT_DRIVE_ENB
+	);
+	drive_driver.flip_dir_a();
 
-	EncodedMotor left = EncodedMotor::create_jga25_370_77rpm(driver, 0, 18);
-	EncodedMotor right = EncodedMotor::create_jga25_370_77rpm(driver, 1, 20);
+	l29b l293d(pwm_manager, l29b::l293d_freq_hz, gpio::SIDE_BRUSH_ENA, gpio::SIDE_BRUSH_IN1, gpio::SIDE_BRUSH_IN2,
+		gpio::TURBO_BRUSH_IN3, gpio::TURBO_BRUSH_IN4, gpio::TURBO_BRUSH_ENB
+	);
+
+	EncodedMotor left = EncodedMotor::create_jga25_370_77rpm(drive_driver, 0, gpio::LEFT_DRIVE_ENCODER_A);
+	EncodedMotor right = EncodedMotor::create_jga25_370_77rpm(drive_driver, 1, gpio::RIGHT_DRIVE_ENCODER_A);
 	left.flip_read_direction();
 	right.flip_read_direction();
 
-	HcSr04 hc_sr04(16, 17);
+	HcSr04 hc_sr04(gpio::HCSR04_TRIG, gpio::HCSR04_ECHO);
 	IsrManager::init(&hc_sr04);
+
+	l293d.spin_a(1);
+	l293d.spin_b(1);
 
 	constexpr float tick_ms = 1000.0f / 50;
 	while (true)
 	{
-		const HcSr04::state state = hc_sr04.get_state();
-		switch (state)
-		{
-		case HcSr04::state::NOT_STARTED:
-		case HcSr04::state::TIMEOUT:
-			std::cout << "Timeout" << std::endl;
-			hc_sr04.start_measure();
-			break;
 
-		case HcSr04::state::WAITING:
-			break;
-
-		default:
-			std::cout << "Measured " << (hc_sr04.read_measure_mm() / 10.0f) << " cm" << std::endl;
-			hc_sr04.start_measure();
-		}
 
 		left.tick();
 		right.tick();

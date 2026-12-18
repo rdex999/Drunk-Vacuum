@@ -27,7 +27,7 @@ static auto pio_s = pio0;
 
 namespace drunk_vacuum
 {
-EncodedMotor::EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin)
+EncodedMotor::EncodedMotor(l29b& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin)
 	: driver_(driver), driver_channel_(channel), enc_a_gpio_(enc_first_gpio), enc_b_gpio_(enc_first_gpio + 1),
 		max_rpm_(max_rpm), reduction_ratio_(reduction_ratio), ticks_per_motor_spin_(ticks_per_motor_spin)
 {
@@ -48,7 +48,7 @@ void EncodedMotor::load_pio()
 	pio_add_program_at_offset(pio_s, &quadrature_encoder_program, 0);
 }
 
-EncodedMotor EncodedMotor::create_jga25_370_77rpm(l298n& driver, uint channel, uint enc_first_gpio)
+EncodedMotor EncodedMotor::create_jga25_370_77rpm(l29b& driver, uint channel, uint enc_first_gpio)
 {
 	return { driver, channel, enc_first_gpio, 77, 78, 11 };
 }

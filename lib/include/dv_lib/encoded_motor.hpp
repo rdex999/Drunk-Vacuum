@@ -20,18 +20,18 @@
 
 #include <cfloat>
 
-#include "l298n.hpp"
+#include "l29b.hpp"
 
 namespace drunk_vacuum
 {
 class EncodedMotor
 {
 public:
-	EncodedMotor(l298n& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin);
+	EncodedMotor(l29b& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin);
 
 	static void load_pio();
 
-	static EncodedMotor create_jga25_370_77rpm(l298n& driver, uint channel, uint enc_first_gpio);
+	static EncodedMotor create_jga25_370_77rpm(l29b& driver, uint channel, uint enc_first_gpio);
 
 	void flip_read_direction();
 
@@ -50,7 +50,7 @@ public:
 private:
 	static constexpr float no_rpm_val = FLT_MAX;
 
-	l298n& driver_;
+	l29b& driver_;
 	const uint driver_channel_;
 	const uint enc_a_gpio_;
 	const uint enc_b_gpio_;
