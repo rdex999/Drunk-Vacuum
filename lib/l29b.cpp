@@ -50,6 +50,9 @@ void l29b::spin_b(float speed_frac) const
 
 void l29b::spin(uint motor, float speed_frac) const
 {
+	if (speed_frac < min_duty && speed_frac > -min_duty)
+		return stop(motor);
+
 	if (motor == 0)
 	{
 		set_direction(0, speed_frac > 0);
@@ -83,6 +86,20 @@ void l29b::set_direction(uint motor, bool forward) const
 	{
 		gpio_put(in3_gpio_, !forward ^ direction_b);
 		gpio_put(in4_gpio_, forward ^ direction_b);
+	}
+}
+
+void l29b::stop(uint motor) const
+{
+	if (motor == 0)
+	{
+		gpio_put(in1_gpio_, false);
+		gpio_put(in2_gpio_, false);
+	}
+	else
+	{
+		gpio_put(in3_gpio_, false);
+		gpio_put(in4_gpio_, false);
 	}
 }
 }

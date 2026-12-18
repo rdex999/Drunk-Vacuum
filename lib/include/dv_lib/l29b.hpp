@@ -36,7 +36,10 @@ public:
 
 	static constexpr float l298n_freq_hz = 15000;
 	static constexpr float l293d_freq_hz = 50;
+
 private:
+	static constexpr float min_duty = 0.001;
+
 	const float frequency_hz_;
 	bool direction_a = false;
 	bool direction_b = false;
@@ -48,5 +51,6 @@ private:
 	uint in4_gpio_;
 
 	void set_direction(uint motor, bool forward) const;
+	void stop(uint motor) const;
 };
 }
