@@ -18,7 +18,6 @@
 
 #include <iostream>
 #include <pico/stdlib.h>
-#include <pico/cyw43_arch.h>
 
 #include "gpio.hpp"
 #include "dv_lib/cinderson_vacuum.hpp"
@@ -28,17 +27,15 @@
 #include "isr_manager.hpp"
 #include "dv_lib/l29b.hpp"
 #include "dv_lib/pwm_manager.hpp"
+#include "dv_lib/error.hpp"
 
 using namespace drunk_vacuum;
 
 int main()
 {
 	stdio_init_all();
-	if (const int error = cyw43_arch_init(); error != 0)
-	{
-		std::cerr << "cyw43_arch_init Has failed with error code " << error << std::endl;
-		return error;
-	}
+
+	ErrorService::init();
 
 	PwmManager pwm_manager;
 
@@ -76,25 +73,19 @@ int main()
 
 	IsrManager::init(&hc_sr04, &top_button, &bottom_button);
 
-	float duty = 0;
-	float dir = 1;
+	ErrorService::fuck(static_cast<Error>(10), "Heyyyyyy <3 {}", 5);
+
 	constexpr float tick_ms = 1000.0f / 100;
 	while (true)
 	{
-		led.set_duty(duty);
-		duty += 0.01f * dir;
-
-		if (duty > 1 || duty < 0)
-			dir *= -1;
-
 		if (const uint32_t ms = top_button.read_press_ms(); ms != 0)
 			std::cout << "Top button pressed for " << ms << "ms." << std::endl;
 
 		if (const uint32_t ms = bottom_button.read_press_ms(); ms != 0)
 			std::cout << "Bottom button pressed for " << ms << "ms." << std::endl;
 
-		// left.tick();
-		// right.tick();
+		left.tick();
+		right.tick();
 		sleep_ms(static_cast<uint32_t>(tick_ms));
 	}
 
