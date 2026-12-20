@@ -43,8 +43,6 @@ public:
 
 	void echo(uint32_t event_mask);
 
-	const uint trig_gpio;
-	const uint echo_gpio;
 
 private:
 	// static constexpr uint32_t no_measure_val = UINT32_MAX;
@@ -52,6 +50,9 @@ private:
 	static constexpr float sound_m_sec = 346.05;	/* At 25 celsius */
 	static constexpr float sound_mm_us = (sound_m_sec * 100 * 10) / 1000000.0f;
 	static constexpr uint32_t timeout_us = static_cast<uint32_t>(2 * (max_distance_mm / sound_mm_us) + 2000);
+
+	const uint trig_gpio_;
+	const uint echo_gpio_;
 
 	volatile uint32_t rise_us_ = 0;
 	volatile uint32_t pulse_us_ = 0;

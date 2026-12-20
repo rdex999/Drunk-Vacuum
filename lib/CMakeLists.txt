@@ -12,8 +12,6 @@ add_library(lib STATIC
     hc_sr04.cpp
     include/dv_lib/hc_sr04.hpp
     include/dv_lib/types.hpp
-    isr_manager.cpp
-    include/dv_lib/isr_manager.hpp
     cinderson_vacuum.cpp
     include/dv_lib/cinderson_vacuum.hpp
     button.cpp

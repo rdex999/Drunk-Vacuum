@@ -37,11 +37,11 @@ public:
 
 	void isr(uint32_t event_mask);
 
-	const uint gpio;
 
 private:
 	static constexpr uint32_t min_press_duration_us = 40 * 1000;
 
+	const uint gpio_;
 	uint32_t press_start_us_ = 0;
 	uint32_t press_duration_us_ = 0;
 	bool is_pressed_ = false;

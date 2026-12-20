@@ -16,10 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "dv_lib/isr_manager.hpp"
+#include "isr_manager.hpp"
+#include "gpio.hpp"
 
-#include "hardware/gpio.h"
-#include <iostream>
+#include <hardware/gpio.h>
 
 namespace drunk_vacuum
 {
@@ -30,20 +30,29 @@ void IsrManager::init(HcSr04* hc_sr04, Button* top_button, Button* bottom_button
 	bottom_button_ = bottom_button;
 
 	constexpr uint32_t mask = GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL;
-	gpio_set_irq_enabled_with_callback(hc_sr04_->echo_gpio, mask, true, isr);
-	gpio_set_irq_enabled(top_button_->gpio, mask, true);
-	gpio_set_irq_enabled(bottom_button_->gpio, mask, true);
+	gpio_set_irq_enabled_with_callback(gpio::HCSR04_ECHO, mask, true, isr);
+	gpio_set_irq_enabled(gpio::TOP_BUTTON, mask, true);
+	gpio_set_irq_enabled(gpio::BOTTOM_BUTTON, mask, true);
 }
 
 void IsrManager::isr(uint gpio, uint32_t event_mask)
 {
-	if (gpio == hc_sr04_->echo_gpio)
+	switch (gpio)
+	{
+	case gpio::HCSR04_ECHO:
 		hc_sr04_->echo(event_mask);
+		break;
 
-	else if (gpio == top_button_->gpio)
+	case gpio::TOP_BUTTON:
 		top_button_->isr(event_mask);
+		break;
 
-	else if (gpio == bottom_button_->gpio)
+	case gpio::BOTTOM_BUTTON:
 		bottom_button_->isr(event_mask);
+		break;
+
+	default:
+		break;
+	}
 }
 }

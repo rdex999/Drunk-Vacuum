@@ -25,11 +25,11 @@
 namespace drunk_vacuum
 {
 Button::Button(uint gpio)
-	: gpio(gpio)
+	: gpio_(gpio)
 {
-	gpio_init(gpio);
-	gpio_set_dir(gpio, GPIO_IN);
-	gpio_pull_up(gpio);
+	gpio_init(gpio_);
+	gpio_set_dir(gpio_, GPIO_IN);
+	gpio_pull_up(gpio_);
 }
 
 uint32_t Button::is_pressed_ms() const

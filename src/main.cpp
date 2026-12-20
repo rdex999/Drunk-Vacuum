@@ -25,7 +25,7 @@
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
 #include "dv_lib/button.hpp"
-#include "dv_lib/isr_manager.hpp"
+#include "isr_manager.hpp"
 #include "dv_lib/l29b.hpp"
 #include "dv_lib/pwm_manager.hpp"
 

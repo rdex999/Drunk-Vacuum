@@ -27,15 +27,15 @@
 namespace drunk_vacuum
 {
 HcSr04::HcSr04(uint trig_gpio, uint echo_gpio)
-	: trig_gpio(trig_gpio), echo_gpio(echo_gpio)
+	: trig_gpio_(trig_gpio), echo_gpio_(echo_gpio)
 {
-	gpio_init(trig_gpio);
-	gpio_init(echo_gpio);
-	gpio_set_dir(trig_gpio, GPIO_OUT);
-	gpio_set_dir(echo_gpio, GPIO_IN);
+	gpio_init(trig_gpio_);
+	gpio_init(echo_gpio_);
+	gpio_set_dir(trig_gpio_, GPIO_OUT);
+	gpio_set_dir(echo_gpio_, GPIO_IN);
 
-	gpio_put(trig_gpio, false);
-	gpio_pull_down(echo_gpio);
+	gpio_put(trig_gpio_, false);
+	gpio_pull_down(echo_gpio_);
 }
 
 void HcSr04::echo(uint32_t event_mask)
@@ -58,16 +58,16 @@ void HcSr04::echo(uint32_t event_mask)
 
 bool HcSr04::start_measure()
 {
-	if (gpio_get(echo_gpio))
+	if (gpio_get(echo_gpio_))
 		return false;
 
 	started_ = true;
 	rise_seen_ = false;
 	done_ = false;
 
-	gpio_put(trig_gpio, true);
+	gpio_put(trig_gpio_, true);
 	sleep_us(10);
-	gpio_put(trig_gpio, false);
+	gpio_put(trig_gpio_, false);
 
 	return true;
 }
