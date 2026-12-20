@@ -22,21 +22,28 @@
 
 #include "dv_lib/pwm_manager.hpp"
 
+#include "dv_lib/error.hpp"
+
 namespace drunk_vacuum
 {
 Pwm PwmManager::allocate(uint gpio, float freq_hz, float duty)
 {
+	if (duty > 1 || duty < 0)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid initial duty {}.", duty);
+
+	if (freq_hz < 0)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid frequency {}.", freq_hz);
+
 	const uint slice_num = pwm_gpio_to_slice_num(gpio);
 	const uint channel = pwm_gpio_to_channel(gpio);
 	const float divider = best_divider(freq_hz);
 	const uint32_t wrap = calc_wrap(divider, freq_hz);
 
-	/* TODO: Handle errors */
 	if (slices_[slice_num].divider != divider && slices_[slice_num].divider != Slice::free_slice_divider)
-		panic("Unmatched slice frequency.");
+		ErrorService::fuck(Error::pwm_unmatched_slice_freq, "Slice divider is {} but requested {}.", slices_[slice_num].divider, divider);
 
 	if (!slices_[slice_num].channel_free[channel])
-		panic("Channel already allocated.");
+		ErrorService::fuck(Error::pwm_channel_allocated, "Channel {} on slice {} (gpio {}) is already allocated.", channel == 0 ? 'A' : 'B', slice_num, gpio);
 
 	gpio_set_function(gpio, GPIO_FUNC_PWM);
 	pwm_set_clkdiv(slice_num, divider);

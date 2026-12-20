@@ -36,17 +36,18 @@ void ErrorService::init()
 	}
 }
 
-void ErrorService::fuck_impl(Error error, const void* msg_ptr)
+void ErrorService::fuck_impl(Error error, const char* file, uint line, const char* msg)
 {
 	constexpr uint32_t error_break_ms = 2 * 1000;
 	constexpr uint32_t on_ms = 60;
 	constexpr uint32_t off_ms = 400;
 
-	const char* msg = static_cast<const char*>(msg_ptr);
+	// const char* msg = static_cast<const char*>(msg_ptr);
 	const int code = static_cast<int>(error);
 	while (true)
 	{
-		std::cerr << "Got fucked. Code " << code << ", sayed: \"" << msg << "\"" << std::endl;
+		std::cerr << "Got fucked. Code " << code << ". At: " << file << ":" << line << "\n";
+		std::cerr << "Sayed: \"" << msg << "\"\n" << std::endl;
 
 		bool on = true;
 		for (int i = 0; i < code * 2; ++i)

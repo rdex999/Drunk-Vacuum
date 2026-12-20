@@ -18,6 +18,7 @@
 
 #include "dv_lib/cinderson_vacuum.hpp"
 
+#include "dv_lib/error.hpp"
 #include "hardware/gpio.h"
 
 namespace drunk_vacuum
@@ -32,7 +33,8 @@ CindersonVacuum::CindersonVacuum(PwmManager& pwm_manager, uint pwm_gpio_, uint e
 
 void CindersonVacuum::power(float frac) const
 {
-	frac = std::clamp(frac, 0.0f, 1.0f);
+	if (frac < 0 || frac > 1)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid power fraction {}.", frac);
 
 	if (frac < min_power_frac)
 	{

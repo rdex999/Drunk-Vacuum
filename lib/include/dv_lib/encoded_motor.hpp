@@ -27,11 +27,11 @@ namespace drunk_vacuum
 class EncodedMotor
 {
 public:
-	EncodedMotor(l29b& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin);
+	EncodedMotor(l29b& driver, l29b::Channel channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin);
 
 	static void load_pio();
 
-	static EncodedMotor create_jga25_370_77rpm(l29b& driver, uint channel, uint enc_first_gpio);
+	static EncodedMotor create_jga25_370_77rpm(l29b& driver, l29b::Channel channel, uint enc_first_gpio);
 
 	void flip_read_direction();
 
@@ -51,7 +51,7 @@ private:
 	static constexpr float no_rpm_val = FLT_MAX;
 
 	l29b& driver_;
-	const uint driver_channel_;
+	const l29b::Channel driver_channel_;
 	const uint enc_a_gpio_;
 	const uint enc_b_gpio_;
 	int state_machine_;

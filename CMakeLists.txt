@@ -10,6 +10,8 @@ project(drunk_vacuum)
 
 pico_sdk_init()
 
+add_compile_options(-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=)
+
 add_subdirectory(lib)
 add_subdirectory(src)
 add_subdirectory(control/servo)

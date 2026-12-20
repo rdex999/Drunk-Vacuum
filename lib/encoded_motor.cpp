@@ -23,32 +23,32 @@
 
 #include <hardware/timer.h>
 
+#include "dv_lib/error.hpp"
+
 static auto pio_s = pio0;
 
 namespace drunk_vacuum
 {
-EncodedMotor::EncodedMotor(l29b& driver, uint channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin)
+EncodedMotor::EncodedMotor(l29b& driver, l29b::Channel channel, uint enc_first_gpio, float max_rpm, float reduction_ratio, uint ticks_per_motor_spin)
 	: driver_(driver), driver_channel_(channel), enc_a_gpio_(enc_first_gpio), enc_b_gpio_(enc_first_gpio + 1),
 		max_rpm_(max_rpm), reduction_ratio_(reduction_ratio), ticks_per_motor_spin_(ticks_per_motor_spin)
 {
-	/* TODO: Handle errors */
 	state_machine_ = pio_claim_unused_sm(pio_s, false);
 	if (state_machine_ < 0)
-		panic("So state machine is free.");
+		ErrorService::fuck(Error::out_of_state_machines, "No state machine is free.");
 
 	quadrature_encoder_program_init(pio_s, state_machine_, enc_a_gpio_, 0);
 }
 
 void EncodedMotor::load_pio()
 {
-	/* TODO: Handle errors */
 	if (!pio_can_add_program_at_offset(pio_s, &quadrature_encoder_program, 0))
-		panic("Cannot add quadrature encoder program at offset 0.");
+		ErrorService::fuck(Error::cannot_add_pio_program, "Cannot add quadrature encoder program at offset 0.");
 
 	pio_add_program_at_offset(pio_s, &quadrature_encoder_program, 0);
 }
 
-EncodedMotor EncodedMotor::create_jga25_370_77rpm(l29b& driver, uint channel, uint enc_first_gpio)
+EncodedMotor EncodedMotor::create_jga25_370_77rpm(l29b& driver, l29b::Channel channel, uint enc_first_gpio)
 {
 	return { driver, channel, enc_first_gpio, 77, 78, 11 };
 }

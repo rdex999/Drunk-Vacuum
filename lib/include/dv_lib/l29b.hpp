@@ -17,6 +17,7 @@
  */
 
 #pragma once
+
 #include "pwm_manager.hpp"
 
 namespace drunk_vacuum
@@ -27,9 +28,11 @@ class l29b
 public:
 	l29b(PwmManager& pwm_manager, float freq_hz, uint ena_gpio, uint in1_gpio, uint in2_gpio, uint in3_gpio, uint in4_gpio, uint enb_gpio);
 
+	enum Channel { CHANNEL_A, CHANNEL_B };
+
 	void spin_a(float speed_frac) const;
 	void spin_b(float speed_frac) const;
-	void spin(uint motor, float speed_frac) const;
+	void spin(Channel channel, float speed_frac) const;
 
 	void flip_dir_a();
 	void flip_dir_b();
@@ -50,7 +53,7 @@ private:
 	uint in3_gpio_;
 	uint in4_gpio_;
 
-	void set_direction(uint motor, bool forward) const;
-	void stop(uint motor) const;
+	void set_direction(Channel channel, bool forward) const;
+	void stop(Channel channel) const;
 };
 }

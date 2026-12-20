@@ -22,10 +22,15 @@
 
 #include "dv_lib/pwm.hpp"
 
+#include "dv_lib/error.hpp"
+
 namespace drunk_vacuum
 {
 void Pwm::set_duty(float duty) const
 {
+	if (duty < 0 || duty > 1)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid duty {}.", duty);
+
 	const float level = std::round(static_cast<float>(wrap_) * duty);
 	pwm_set_gpio_level(gpio_, static_cast<uint16_t>(level));
 }

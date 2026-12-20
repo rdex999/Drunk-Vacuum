@@ -18,6 +18,8 @@
 
 #include "dv_lib/servo.hpp"
 
+#include "dv_lib/error.hpp"
+
 namespace drunk_vacuum
 {
 Servo::Servo(PwmManager& pwm_manager, uint gpio, float position, float start_us, float end_us, float cycle_us, float max_rotation)
@@ -33,6 +35,9 @@ Servo Servo::create_sg90_270deg(PwmManager& pwm_manager, uint gpio, float positi
 
 void Servo::position(float degrees) const
 {
+	if (degrees < 0 || degrees > max_rotation_)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid position {}.", degrees);
+
 	pwm_.set_duty(calc_duty(degrees));
 }
 

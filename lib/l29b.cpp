@@ -40,27 +40,27 @@ l29b::l29b(PwmManager& pwm_manager, float freq_hz, uint ena_gpio, uint in1_gpio,
 
 void l29b::spin_a(float speed_frac) const
 {
-	spin(0, speed_frac);
+	spin(CHANNEL_A, speed_frac);
 }
 
 void l29b::spin_b(float speed_frac) const
 {
-	spin(1, speed_frac);
+	spin(CHANNEL_B, speed_frac);
 }
 
-void l29b::spin(uint motor, float speed_frac) const
+void l29b::spin(Channel channel, float speed_frac) const
 {
 	if (speed_frac < min_duty && speed_frac > -min_duty)
-		return stop(motor);
+		return stop(channel);
 
-	if (motor == 0)
+	if (channel == CHANNEL_A)
 	{
-		set_direction(0, speed_frac > 0);
+		set_direction(CHANNEL_A, speed_frac > 0);
 		ena_.set_duty(std::abs(speed_frac));
 	}
 	else
 	{
-		set_direction(1, speed_frac > 0);
+		set_direction(CHANNEL_B, speed_frac > 0);
 		enb_.set_duty(std::abs(speed_frac));
 	}
 }
@@ -75,9 +75,9 @@ void l29b::flip_dir_b()
 	direction_b ^= true;
 }
 
-void l29b::set_direction(uint motor, bool forward) const
+void l29b::set_direction(Channel channel, bool forward) const
 {
-	if (motor == 0)
+	if (channel == CHANNEL_A)
 	{
 		gpio_put(in1_gpio_, forward ^ direction_a);
 		gpio_put(in2_gpio_, !forward ^ direction_a);
@@ -89,9 +89,9 @@ void l29b::set_direction(uint motor, bool forward) const
 	}
 }
 
-void l29b::stop(uint motor) const
+void l29b::stop(Channel channel) const
 {
-	if (motor == 0)
+	if (channel == CHANNEL_A)
 	{
 		gpio_put(in1_gpio_, false);
 		gpio_put(in2_gpio_, false);

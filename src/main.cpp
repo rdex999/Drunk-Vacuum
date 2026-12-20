@@ -49,8 +49,8 @@ int main()
 		gpio::TURBO_BRUSH_IN3, gpio::TURBO_BRUSH_IN4, gpio::TURBO_BRUSH_ENB
 	);
 
-	EncodedMotor left = EncodedMotor::create_jga25_370_77rpm(drive_driver, 0, gpio::LEFT_DRIVE_ENCODER_A);
-	EncodedMotor right = EncodedMotor::create_jga25_370_77rpm(drive_driver, 1, gpio::RIGHT_DRIVE_ENCODER_A);
+	EncodedMotor left = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_A, gpio::LEFT_DRIVE_ENCODER_A);
+	EncodedMotor right = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_B, gpio::RIGHT_DRIVE_ENCODER_A);
 	left.flip_read_direction();
 	right.flip_read_direction();
 
@@ -72,8 +72,6 @@ int main()
 	Pwm led = pwm_manager.allocate(gpio::LED, 5000, 0);
 
 	IsrManager::init(&hc_sr04, &top_button, &bottom_button);
-
-	ErrorService::fuck(static_cast<Error>(10), "Heyyyyyy <3 {}", 5);
 
 	constexpr float tick_ms = 1000.0f / 100;
 	while (true)
