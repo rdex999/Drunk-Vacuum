@@ -20,6 +20,7 @@
 
 #include <cstdint>
 
+#include "dv_lib/button.hpp"
 #include "dv_lib/hc_sr04.hpp"
 
 namespace drunk_vacuum
@@ -30,10 +31,12 @@ class IsrManager
 public:
 	IsrManager() = delete;
 
-	static void init(HcSr04* hc_sr04);
+	static void init(HcSr04* hc_sr04, Button* top_button, Button* bottom_button);
 	static void isr(uint gpio, uint32_t event_mask);
 
 private:
 	inline static HcSr04* hc_sr04_;
+	inline static Button* top_button_;
+	inline static Button* bottom_button_;
 };
 }

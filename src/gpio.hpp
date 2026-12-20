@@ -45,4 +45,7 @@ constexpr uint TURBO_BRUSH_IN3 = 15;
 constexpr uint TURBO_BRUSH_IN4 = 14;
 constexpr uint VACUUM_ENABLE = 22;
 constexpr uint VACUUM_PWM = 10;
+constexpr uint LED = 12;
+constexpr uint TOP_BUTTON = 27;
+constexpr uint BOTTOM_BUTTON = 26;
 }

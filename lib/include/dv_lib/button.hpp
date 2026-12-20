@@ -16,33 +16,34 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "../../cinderson_vacuum.hpp"
+#pragma once
 
-#include "hardware/gpio.h"
+#include <cstdint>
+
+#include "dv_lib/types.hpp"
 
 namespace drunk_vacuum
 {
-CindersonVacuum::CindersonVacuum(PwmManager& pwm_manager, uint pwm_gpio_, uint enable_gpio)
-	: pwm_(pwm_manager.allocate(pwm_gpio_, freq_hz, 0)), enable_gpio_(enable_gpio)
+class Button
 {
-	gpio_init(enable_gpio_);
-	gpio_set_dir(enable_gpio_, GPIO_OUT);
-	gpio_put(enable_gpio_, false);
-}
+public:
+	Button(uint gpio);
 
-void CindersonVacuum::power(float frac) const
-{
-	frac = std::clamp(frac, 0.0f, 1.0f);
+	/** @returns 0 if not currently pressed, otherwise returns the time its currently held for. */
+	[[nodiscard]] uint32_t is_pressed_ms() const;
 
-	if (frac < min_power_frac)
-	{
-		pwm_.set_duty(0);
-		gpio_put(enable_gpio_, false);
-	}
-	else
-	{
-		pwm_.set_duty(frac);
-		gpio_put(enable_gpio_, true);
-	}
+	/** @returns 0 if the button was not pressed since the last read, otherwise returns the press time in milliseconds. */
+	uint32_t read_press_ms();
+
+	void isr(uint32_t event_mask);
+
+	const uint gpio;
+
+private:
+	static constexpr uint32_t min_press_duration_us = 40 * 1000;
+
+	uint32_t press_start_us_ = 0;
+	uint32_t press_duration_us_ = 0;
+	bool is_pressed_ = false;
+};
 }
-} // drunk_vacuum

@@ -21,9 +21,10 @@
 #include <pico/cyw43_arch.h>
 
 #include "gpio.hpp"
-#include "../lib/cinderson_vacuum.hpp"
+#include "dv_lib/cinderson_vacuum.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
+#include "dv_lib/button.hpp"
 #include "dv_lib/isr_manager.hpp"
 #include "dv_lib/l29b.hpp"
 #include "dv_lib/pwm_manager.hpp"
@@ -60,21 +61,40 @@ int main()
 
 	CindersonVacuum vacuum(pwm_manager, gpio::VACUUM_PWM, gpio::VACUUM_ENABLE);
 
-	IsrManager::init(&hc_sr04);
 
 	// l293d.spin_a(1);
 	// l293d.spin_b(1);
 
-	vacuum.power(0.4);
-	sleep_ms(4000);
+	// vacuum.power(0.2);
+	// sleep_ms(4000);
+	// vacuum.power(0);
 
-	constexpr float tick_ms = 1000.0f / 50;
+	Button top_button(gpio::TOP_BUTTON);
+	Button bottom_button(gpio::BOTTOM_BUTTON);
+
+	Pwm led = pwm_manager.allocate(gpio::LED, 5000, 0);
+
+	IsrManager::init(&hc_sr04, &top_button, &bottom_button);
+
+	float duty = 0;
+	float dir = 1;
+	constexpr float tick_ms = 1000.0f / 100;
 	while (true)
 	{
+		led.set_duty(duty);
+		duty += 0.01f * dir;
 
+		if (duty > 1 || duty < 0)
+			dir *= -1;
 
-		left.tick();
-		right.tick();
+		if (const uint32_t ms = top_button.read_press_ms(); ms != 0)
+			std::cout << "Top button pressed for " << ms << "ms." << std::endl;
+
+		if (const uint32_t ms = bottom_button.read_press_ms(); ms != 0)
+			std::cout << "Bottom button pressed for " << ms << "ms." << std::endl;
+
+		// left.tick();
+		// right.tick();
 		sleep_ms(static_cast<uint32_t>(tick_ms));
 	}
 

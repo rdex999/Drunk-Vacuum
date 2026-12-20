@@ -23,16 +23,27 @@
 
 namespace drunk_vacuum
 {
-void IsrManager::init(HcSr04* hc_sr04)
+void IsrManager::init(HcSr04* hc_sr04, Button* top_button, Button* bottom_button)
 {
 	hc_sr04_ = hc_sr04;
+	top_button_ = top_button;
+	bottom_button_ = bottom_button;
 
-	gpio_set_irq_enabled_with_callback(hc_sr04_->echo_gpio, GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL, true, isr);
+	constexpr uint32_t mask = GPIO_IRQ_EDGE_RISE | GPIO_IRQ_EDGE_FALL;
+	gpio_set_irq_enabled_with_callback(hc_sr04_->echo_gpio, mask, true, isr);
+	gpio_set_irq_enabled(top_button_->gpio, mask, true);
+	gpio_set_irq_enabled(bottom_button_->gpio, mask, true);
 }
 
 void IsrManager::isr(uint gpio, uint32_t event_mask)
 {
 	if (gpio == hc_sr04_->echo_gpio)
 		hc_sr04_->echo(event_mask);
+
+	else if (gpio == top_button_->gpio)
+		top_button_->isr(event_mask);
+
+	else if (gpio == bottom_button_->gpio)
+		bottom_button_->isr(event_mask);
 }
 }

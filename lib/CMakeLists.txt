@@ -14,8 +14,10 @@ add_library(lib STATIC
     include/dv_lib/types.hpp
     isr_manager.cpp
     include/dv_lib/isr_manager.hpp
-    include/dv_lib/cinderson_vacuum.cpp
-    cinderson_vacuum.hpp
+    cinderson_vacuum.cpp
+    include/dv_lib/cinderson_vacuum.hpp
+    button.cpp
+    include/dv_lib/button.hpp
 )
 target_include_directories(lib PUBLIC include)
 target_link_libraries(lib PUBLIC pico_stdlib hardware_pwm hardware_clocks hardware_pio hardware_timer)
