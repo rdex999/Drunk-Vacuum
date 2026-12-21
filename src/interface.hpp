@@ -17,7 +17,9 @@
  */
 
 #pragma once
+
 #include "dv_lib/button.hpp"
+#include "global_state.hpp"
 
 namespace drunk_vacuum
 {
@@ -26,9 +28,9 @@ class Interface
 public:
 	Interface(Button& top, Button& bottom);
 
-	enum Action { none, start, pause, stop, home, reset };
+	enum class Action { none, start, pause, stop, home, reset };
 
-	Action tick(bool cleaning);
+	Action tick();
 
 private:
 	static constexpr uint32_t stop_ms = 1 * 1000;

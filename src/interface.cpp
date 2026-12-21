@@ -25,7 +25,7 @@ Interface::Interface(Button& top, Button& bottom)
 {
 }
 
-Interface::Action Interface::tick(bool cleaning)
+Interface::Action Interface::tick()
 {
 	const uint32_t top_ms = top_.read_press_ms();
 	const uint32_t bottom_ms = bottom_.read_press_ms();
@@ -33,38 +33,38 @@ Interface::Action Interface::tick(bool cleaning)
 	if (skip_ && (top_ms > 0 || bottom_ms > 0))
 	{
 		skip_ = false;
-		return none;
+		return Action::none;
 	}
 
 	if (top_ms >= reset_ms && bottom_ms >= reset_ms)
-		return reset;
+		return Action::reset;
 
 	if ((top_ms >= reset_ms && bottom_.is_pressed_ms() >= reset_ms) || (bottom_ms >= reset_ms && top_.is_pressed_ms() >= reset_ms))
 	{
 		skip_ = true;
-		return reset;
+		return Action::reset;
 	}
 
 	if (top_ms > 0 && bottom_ms > 0)
-		return none;
+		return Action::none;
 
 	if (bottom_ms > 0)
-		return home;
+		return Action::home;
 
-	if (cleaning)
+	if (GlobalState::current == GlobalState::Action::cleanup || GlobalState::current == GlobalState::Action::going_home)
 	{
 		if (top_ms >= stop_ms)
-			return stop;
+			return Action::stop;
 
 		if (top_ms > 0)
-			return pause;
+			return Action::pause;
 	}
 	else
 	{
 		if (top_ms > 0)
-			return start;
+			return Action::start;
 	}
 
-	return none;
+	return Action::none;
 }
 } // drunk_vacuum

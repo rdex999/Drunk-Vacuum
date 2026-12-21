@@ -37,6 +37,7 @@ int main()
 {
 	stdio_init_all();
 
+	GlobalState::current = GlobalState::Action::resting;
 	ErrorService::init();
 
 	PwmManager pwm_manager;
@@ -75,7 +76,7 @@ int main()
 	constexpr uint32_t frequency_hz = 100;
 	while (true)
 	{
-		if (Interface::Action action = interface.tick(false); action != Interface::Action::none)
+		if (Interface::Action action = interface.tick(); action != Interface::Action::none)
 			std::cout << "Action " << static_cast<int>(action) << std::endl;
 
 		motor_left.tick();
