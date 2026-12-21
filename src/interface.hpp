@@ -19,14 +19,15 @@
 #pragma once
 
 #include "dv_lib/button.hpp"
-#include "global_state.hpp"
+#include "dv_lib/pwm.hpp"
+#include "dv_lib/pwm_manager.hpp"
 
 namespace drunk_vacuum
 {
 class Interface
 {
 public:
-	Interface(Button& top, Button& bottom);
+	Interface(PwmManager& pwm_manager, Button& top, Button& bottom);
 
 	enum class Action { none, start, pause, stop, home, reset };
 
@@ -35,9 +36,16 @@ public:
 private:
 	static constexpr uint32_t stop_ms = 1 * 1000;
 	static constexpr uint32_t reset_ms = 5 * 1000;
+	static constexpr uint32_t reset_blink_start_ms = 2 * 1000;
+	static constexpr uint32_t reset_led_blink_us = 100 * 1000;
 
 	Button& top_;
 	Button& bottom_;
-	bool skip_ = false;
+	Pwm led_;
+	bool skip_next_ = false;
+	bool reset_led_on_ = false;
+	uint32_t reset_led_start_us_ = 0;
+
+	Action get_action();
 };
 } // drunk_vacuum

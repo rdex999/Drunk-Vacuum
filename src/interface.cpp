@@ -18,21 +18,49 @@
 
 #include "interface.hpp"
 
+#include "global_state.hpp"
+#include "gpio.hpp"
+#include "hardware/timer.h"
+
 namespace drunk_vacuum
 {
-Interface::Interface(Button& top, Button& bottom)
-	: top_(top), bottom_(bottom)
+Interface::Interface(PwmManager& pwm_manager, Button& top, Button& bottom)
+	: top_(top), bottom_(bottom), led_(pwm_manager.allocate(gpio::LED, 8000, 0))
 {
 }
 
 Interface::Action Interface::tick()
 {
+	const uint32_t top_press_ms = top_.is_pressed_ms();
+	const uint32_t bottom_press_ms = bottom_.is_pressed_ms();
+
+	if (top_press_ms >= reset_blink_start_ms && bottom_press_ms >= reset_blink_start_ms &&
+		top_press_ms <= reset_ms && bottom_press_ms <= reset_ms)
+	{
+		const uint32_t blink_delta_us = time_us_32() - reset_led_start_us_;
+		if (blink_delta_us >= reset_led_blink_us)
+		{
+			led_.set_duty(1.0f * static_cast<float>(reset_led_on_));
+			reset_led_start_us_ = time_us_32();
+			reset_led_on_ ^= 1;
+		}
+	}
+	else if (top_press_ms >= reset_ms && bottom_press_ms >= reset_ms)
+		led_.set_duty(1);
+	else
+		led_.set_duty(0);
+
+	return get_action();
+}
+
+Interface::Action Interface::get_action()
+{
 	const uint32_t top_ms = top_.read_press_ms();
 	const uint32_t bottom_ms = bottom_.read_press_ms();
 
-	if (skip_ && (top_ms > 0 || bottom_ms > 0))
+	if (skip_next_ && (top_ms > 0 || bottom_ms > 0))
 	{
-		skip_ = false;
+		skip_next_ = false;
 		return Action::none;
 	}
 
@@ -41,7 +69,7 @@ Interface::Action Interface::tick()
 
 	if ((top_ms >= reset_ms && bottom_.is_pressed_ms() >= reset_ms) || (bottom_ms >= reset_ms && top_.is_pressed_ms() >= reset_ms))
 	{
-		skip_ = true;
+		skip_next_ = true;
 		return Action::reset;
 	}
 

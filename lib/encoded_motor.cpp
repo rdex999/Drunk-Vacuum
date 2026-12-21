@@ -58,15 +58,12 @@ void EncodedMotor::flip_read_direction()
 	count_direction_ *= -1;
 }
 
-void EncodedMotor::tick()
+void EncodedMotor::tick(uint32_t delta_us)
 {
-	dt_us_ = time_us_64() - last_tick_us_;
-
 	if (requested_rpm_ != no_rpm_val)
-		rpm_pi_duty();
+		rpm_pi_duty(delta_us);
 
 	current_count_ = count();
-	last_tick_us_ = time_us_64();
 }
 
 int32_t EncodedMotor::count() const
@@ -103,9 +100,9 @@ float EncodedMotor::delta_revolutions() const
 	return count_to_revolutions(delta_count());
 }
 
-float EncodedMotor::get_rpm() const
+float EncodedMotor::get_rpm(uint32_t delta_us) const
 {
-	const float dt_min = static_cast<float>(dt_us_) / 1000000.0f / 60.0f;
+	const float dt_min = static_cast<float>(delta_us) / 1000000.0f / 60.0f;
 	const float rounds = delta_revolutions();
 	return rounds / dt_min;
 }
@@ -116,13 +113,13 @@ float EncodedMotor::count_to_revolutions(int32_t cnt) const
 	return ((static_cast<float>(cnt) / static_cast<float>(ticks_per_motor_spin_)) * r) / 4.0f;
 }
 
-void EncodedMotor::rpm_pi_duty()
+void EncodedMotor::rpm_pi_duty(uint32_t delta_us)
 {
 	constexpr float kp = 1.3;
 	constexpr float ki = 17;
 
-	const float dt_sec = static_cast<float>(dt_us_) / 1000000.0f;
-	const float actual_rpm = get_rpm();
+	const float dt_sec = static_cast<float>(delta_us) / 1000000.0f;
+	const float actual_rpm = get_rpm(delta_us);
 	const float error = requested_rpm_ / max_rpm_ - actual_rpm / max_rpm_;
 	const float integral = integral_error_ + error * dt_sec;
 

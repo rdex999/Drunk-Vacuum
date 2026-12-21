@@ -19,17 +19,19 @@
 #include <iostream>
 #include <pico/stdlib.h>
 
-#include "gpio.hpp"
-#include "interface.hpp"
 #include "dv_lib/cinderson_vacuum.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
 #include "dv_lib/button.hpp"
-#include "isr_manager.hpp"
 #include "dv_lib/l29b.hpp"
 #include "dv_lib/pwm_manager.hpp"
 #include "dv_lib/error.hpp"
 #include "dv_lib/servo.hpp"
+
+#include "gpio.hpp"
+#include "interface.hpp"
+#include "isr_manager.hpp"
+#include "global_state.hpp"
 
 using namespace drunk_vacuum;
 
@@ -67,20 +69,51 @@ int main()
 	Button top_button(gpio::TOP_BUTTON);
 	Button bottom_button(gpio::BOTTOM_BUTTON);
 
-	Pwm led = pwm_manager.allocate(gpio::LED, 5000, 0);
-
 	IsrManager::init(&ultrasonic, &top_button, &bottom_button);
 
-	Interface interface(top_button, bottom_button);
+	Interface interface(pwm_manager, top_button, bottom_button);
 
 	constexpr uint32_t frequency_hz = 100;
+	uint32_t last_tick_us = time_us_32() - 10;
 	while (true)
 	{
-		if (Interface::Action action = interface.tick(); action != Interface::Action::none)
-			std::cout << "Action " << static_cast<int>(action) << std::endl;
+		const uint32_t delta_us = time_us_32() - last_tick_us;
+		last_tick_us = time_us_32();
 
-		motor_left.tick();
-		motor_right.tick();
+		if (Interface::Action action = interface.tick(); action != Interface::Action::none)
+		{
+			switch (action)
+			{
+			case Interface::Action::start:
+				GlobalState::current = GlobalState::Action::cleanup;
+				break;
+
+			case Interface::Action::pause:
+				GlobalState::current = GlobalState::Action::paused;
+				break;
+
+			case Interface::Action::stop:
+				GlobalState::current = GlobalState::Action::resting;
+				/* reset navigation and all */
+				break;
+
+			case Interface::Action::home:
+				GlobalState::current = GlobalState::Action::going_home;
+				break;
+
+			case Interface::Action::reset:
+				GlobalState::current = GlobalState::Action::resting;
+				/* Not implemented */
+				break;
+
+			default:
+				ErrorService::fuck(Error::invalid_parameter, "Invalid interface action {}", static_cast<int>(action));
+				break;
+			}
+		}
+
+		motor_left.tick(delta_us);
+		motor_right.tick(delta_us);
 		sleep_ms(1000 / frequency_hz);
 	}
 

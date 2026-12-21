@@ -35,13 +35,13 @@ public:
 
 	void flip_read_direction();
 
-	void tick();
+	void tick(uint32_t delta_us);
 
 	[[nodiscard]] int32_t count() const;
 	[[nodiscard]] float revolutions() const;
 	[[nodiscard]] int32_t delta_count() const;
 	[[nodiscard]] float delta_revolutions() const;
-	[[nodiscard]] float get_rpm() const;
+	[[nodiscard]] float get_rpm(uint32_t delta_us) const;
 	void spin_at_rpm(float rpm);
 	void spin_at_duty(float duty);
 
@@ -61,12 +61,10 @@ private:
 
 	int32_t current_count_ = 0;
 	int32_t count_direction_ = 1;
-	uint64_t last_tick_us_ = 0;
-	uint64_t dt_us_ = 1;
 	float requested_rpm_ = no_rpm_val;
 
 	float integral_error_ = 0;
 
-	void rpm_pi_duty();
+	void rpm_pi_duty(uint32_t delta_us);
 };
 }
