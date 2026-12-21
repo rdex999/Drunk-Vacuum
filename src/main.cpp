@@ -83,6 +83,7 @@ int main()
 
 	constexpr uint32_t frequency_hz = 100;
 	uint32_t last_tick_us = time_us_32() - 10;
+	bool printed = false;
 	while (true)
 	{
 		const uint32_t delta_us = time_us_32() - last_tick_us;
@@ -122,15 +123,15 @@ int main()
 
 		scanner.tick();
 
-		if (scanner.scan_ready())
+		if (scanner.scan_ready() && !printed)
 		{
-			std::cout << "Scan ready: ";
+			printed = true;
+			std::cout << "Scanned:\n";
 			for (float deg = start; deg <= end; deg += Scanner::scan_degrees)
 			{
-				std::cout << scanner.read_mm(deg, Scanner::Vertical::straight) << ", ";
+				std::cout << deg << " - straight: " << scanner.read_mm(deg, Scanner::Vertical::straight) << ", up: "
+					<< scanner.read_mm(deg, Scanner::Vertical::up) << ", down: " << scanner.read_mm(deg, Scanner::Vertical::down) << std::endl;
 			}
-
-			std::cout << "\n" << std::endl;
 		}
 
 		motor_left.tick(delta_us);

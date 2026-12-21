@@ -94,11 +94,8 @@ void Scanner::tick()
 	switch (ultrasonic_.get_state())
 	{
 	case HcSr04::WAITING:
-		return;
-
 	case HcSr04::TIMEOUT:
-		write_mm(horizontal_position_, vertical_position_, INFINITY);
-		break;
+		return;
 
 	case HcSr04::NOT_STARTED:
 		if (horizontal_.positioned() && vertical_.positioned())

@@ -30,7 +30,7 @@ Servo::Servo(PwmManager& pwm_manager, uint gpio, float position, float start_us,
 
 Servo Servo::create_sg90_270deg(PwmManager& pwm_manager, uint gpio, float position)
 {
-	return { pwm_manager, gpio, position, 500, 2500, 20 * 1000, 270, 200 };
+	return { pwm_manager, gpio, position, 500, 2500, 20 * 1000, 270, 500 };
 }
 
 void Servo::position(float degrees)
