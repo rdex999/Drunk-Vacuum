@@ -32,6 +32,7 @@
 #include "interface.hpp"
 #include "isr_manager.hpp"
 #include "global_state.hpp"
+#include "scanner.hpp"
 
 using namespace drunk_vacuum;
 
@@ -72,6 +73,13 @@ int main()
 	IsrManager::init(&ultrasonic, &top_button, &bottom_button);
 
 	Interface interface(pwm_manager, top_button, bottom_button);
+	Scanner scanner(ultrasonic, horizontal_servo, vertical_servo);
+
+	sleep_ms(4000);
+
+	float start = 180 - 120;
+	float end = 180 + 120;
+	scanner.start_2d_scan(start, end);
 
 	constexpr uint32_t frequency_hz = 100;
 	uint32_t last_tick_us = time_us_32() - 10;
@@ -110,6 +118,19 @@ int main()
 				ErrorService::fuck(Error::invalid_parameter, "Invalid interface action {}", static_cast<int>(action));
 				break;
 			}
+		}
+
+		scanner.tick();
+
+		if (scanner.scan_ready())
+		{
+			std::cout << "Scan ready: ";
+			for (float deg = start; deg <= end; deg += Scanner::scan_degrees)
+			{
+				std::cout << scanner.read_mm(deg, Scanner::Vertical::straight) << ", ";
+			}
+
+			std::cout << "\n" << std::endl;
 		}
 
 		motor_left.tick(delta_us);

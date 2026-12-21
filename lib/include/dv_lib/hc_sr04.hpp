@@ -38,11 +38,10 @@ public:
 	};
 
 	bool start_measure();
-	[[nodiscard]] float read_measure_mm() const;
+	float read_measure_mm();
 	[[nodiscard]] state get_state() const;
 
 	void echo(uint32_t event_mask);
-
 
 private:
 	// static constexpr uint32_t no_measure_val = UINT32_MAX;

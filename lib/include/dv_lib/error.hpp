@@ -32,6 +32,7 @@ enum class Error : uint8_t
 	pwm_channel_allocated,
 	out_of_state_machines,
 	cannot_add_pio_program,
+	scan_already_running,
 };
 
 class ErrorService

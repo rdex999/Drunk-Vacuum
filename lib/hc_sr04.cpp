@@ -72,10 +72,12 @@ bool HcSr04::start_measure()
 	return true;
 }
 
-float HcSr04::read_measure_mm() const
+float HcSr04::read_measure_mm()
 {
 	if (!done_)
 		return -1;
+
+	done_ = false;
 
 	if (pulse_us_ > timeout_us)
 		return INFINITY;
