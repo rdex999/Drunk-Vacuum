@@ -39,6 +39,8 @@ public:
 	void tick();
 
 	static constexpr float scan_degrees = 10;
+	static constexpr float vertical_up_degrees = 25;
+	static constexpr float vertical_down_degrees = 45;
 
 private:
 	enum class Task { none, scan_2d, scan_3d };
@@ -56,6 +58,7 @@ private:
 	Vertical vertical_position_ = Vertical::straight;
 	float end_deg_ = 0;
 	bool vertical_up_direction_ = false;
+	bool result_ready_ = false;
 	std::array<std::array<float, 3>, 360 / static_cast<size_t>(scan_degrees) + 1> scan_result_ {};
 
 	void position_horizontal(float degrees);

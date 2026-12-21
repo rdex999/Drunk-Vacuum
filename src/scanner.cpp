@@ -43,6 +43,7 @@ void Scanner::start_2d_scan(float start_deg, float end_deg)
 	last_task_ = Task::none;
 	task_ = Task::scan_2d;
 	end_deg_ = end_deg;
+	result_ready_ = false;
 	position_horizontal(start_deg);
 	position_vertical(Vertical::straight);
 }
@@ -60,16 +61,14 @@ void Scanner::start_3d_scan(float start_deg, float end_deg)
 	task_ = Task::scan_3d;
 	end_deg_ = end_deg;
 	vertical_up_direction_ = false;
+	result_ready_ = false;
 	position_horizontal(start_deg);
 	position_vertical(Vertical::up);
 }
 
 bool Scanner::scan_ready() const
 {
-	if (last_task_ == Task::scan_2d)
-		return task_ == Task::none && is_horizontal_end();
-
-	return task_ == Task::none && is_horizontal_end() && is_vertical_end();
+	return result_ready_;
 }
 
 float Scanner::read_mm(float horizontal_deg, Vertical vertical) const
@@ -113,6 +112,7 @@ void Scanner::tick()
 		{
 			last_task_ = task_;
 			task_ = Task::none;
+			result_ready_ = true;
 			return;
 		}
 
@@ -124,6 +124,7 @@ void Scanner::tick()
 		{
 			last_task_ = task_;
 			task_ = Task::none;
+			result_ready_ = true;
 			return;
 		}
 
@@ -156,10 +157,10 @@ void Scanner::position_vertical(Vertical position)
 	switch (position)
 	{
 	case Vertical::down:
-		vertical_.position(100);
+		vertical_.position(vertical_mid - vertical_down_degrees);
 		break;
 	case Vertical::up:
-		vertical_.position(150);
+		vertical_.position(vertical_mid + vertical_up_degrees);
 		break;
 	case Vertical::straight:
 		vertical_.position(vertical_mid);
@@ -180,8 +181,14 @@ void Scanner::write_mm(float horizontal_deg, Vertical vertical, float value)
 
 bool Scanner::is_vertical_end() const
 {
+	constexpr float down_scan = 80.0f/ 2.0f;
+
+	if (horizontal_position_ >= 180 - down_scan && horizontal_position_ <= 180 + down_scan)
+		return (vertical_position_ == Vertical::up && vertical_up_direction_) ||
+			(vertical_position_ == Vertical::down && !vertical_up_direction_);
+
 	return (vertical_position_ == Vertical::up && vertical_up_direction_) ||
-		(vertical_position_ == Vertical::down && !vertical_up_direction_);
+		(vertical_position_ <= Vertical::straight && !vertical_up_direction_);
 }
 
 bool Scanner::is_horizontal_end() const
