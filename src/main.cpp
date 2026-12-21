@@ -20,6 +20,7 @@
 #include <pico/stdlib.h>
 
 #include "gpio.hpp"
+#include "interface.hpp"
 #include "dv_lib/cinderson_vacuum.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
@@ -28,6 +29,7 @@
 #include "dv_lib/l29b.hpp"
 #include "dv_lib/pwm_manager.hpp"
 #include "dv_lib/error.hpp"
+#include "dv_lib/servo.hpp"
 
 using namespace drunk_vacuum;
 
@@ -49,42 +51,36 @@ int main()
 		gpio::TURBO_BRUSH_IN3, gpio::TURBO_BRUSH_IN4, gpio::TURBO_BRUSH_ENB
 	);
 
-	EncodedMotor left = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_A, gpio::LEFT_DRIVE_ENCODER_A);
-	EncodedMotor right = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_B, gpio::RIGHT_DRIVE_ENCODER_A);
-	left.flip_read_direction();
-	right.flip_read_direction();
+	EncodedMotor motor_left = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_A, gpio::LEFT_DRIVE_ENCODER_A);
+	EncodedMotor motor_right = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_B, gpio::RIGHT_DRIVE_ENCODER_A);
+	motor_left.flip_read_direction();
+	motor_right.flip_read_direction();
 
-	HcSr04 hc_sr04(gpio::HCSR04_TRIG, gpio::HCSR04_ECHO);
+	HcSr04 ultrasonic(gpio::HCSR04_TRIG, gpio::HCSR04_ECHO);
+
+	Servo horizontal_servo = Servo::create_sg90_270deg(pwm_manager, gpio::HORIZONTAL_SERVO, 135);
+	Servo vertical_servo = Servo::create_sg90_270deg(pwm_manager, gpio::VERTICAL_SERVO, 135);
 
 	CindersonVacuum vacuum(pwm_manager, gpio::VACUUM_PWM, gpio::VACUUM_ENABLE);
-
-
-	// l293d.spin_a(1);
-	// l293d.spin_b(1);
-
-	// vacuum.power(0.2);
-	// sleep_ms(4000);
-	// vacuum.power(0);
 
 	Button top_button(gpio::TOP_BUTTON);
 	Button bottom_button(gpio::BOTTOM_BUTTON);
 
 	Pwm led = pwm_manager.allocate(gpio::LED, 5000, 0);
 
-	IsrManager::init(&hc_sr04, &top_button, &bottom_button);
+	IsrManager::init(&ultrasonic, &top_button, &bottom_button);
 
-	constexpr float tick_ms = 1000.0f / 100;
+	Interface interface(top_button, bottom_button);
+
+	constexpr uint32_t frequency_hz = 100;
 	while (true)
 	{
-		if (const uint32_t ms = top_button.read_press_ms(); ms != 0)
-			std::cout << "Top button pressed for " << ms << "ms." << std::endl;
+		if (Interface::Action action = interface.tick(false); action != Interface::Action::none)
+			std::cout << "Action " << static_cast<int>(action) << std::endl;
 
-		if (const uint32_t ms = bottom_button.read_press_ms(); ms != 0)
-			std::cout << "Bottom button pressed for " << ms << "ms." << std::endl;
-
-		left.tick();
-		right.tick();
-		sleep_ms(static_cast<uint32_t>(tick_ms));
+		motor_left.tick();
+		motor_right.tick();
+		sleep_ms(1000 / frequency_hz);
 	}
 
 	return 0;
