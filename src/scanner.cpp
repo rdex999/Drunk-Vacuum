@@ -39,6 +39,7 @@ void Scanner::start_2d_scan(float start_deg, float end_deg)
 	if (task_ != Task::none)
 		ErrorService::fuck(Error::scan_already_running, "Cannot start a scan while a scan is running.");
 
+	scan_result_.fill({});
 	last_task_ = Task::none;
 	task_ = Task::scan_2d;
 	end_deg_ = end_deg;
@@ -46,21 +47,43 @@ void Scanner::start_2d_scan(float start_deg, float end_deg)
 	position_vertical(Vertical::straight);
 }
 
+void Scanner::start_3d_scan(float start_deg, float end_deg)
+{
+	if (start_deg >= end_deg)
+		ErrorService::fuck(Error::invalid_parameter, "Start position ({}) must be less (by value) than the end position ({}).", start_deg, end_deg);
+
+	if (task_ != Task::none)
+		ErrorService::fuck(Error::scan_already_running, "Cannot start a scan while a scan is running.");
+
+	scan_result_.fill({});
+	last_task_ = Task::none;
+	task_ = Task::scan_3d;
+	end_deg_ = end_deg;
+	vertical_up_direction_ = false;
+	position_horizontal(start_deg);
+	position_vertical(Vertical::up);
+}
+
 bool Scanner::scan_ready() const
 {
 	if (last_task_ == Task::scan_2d)
-		return task_ == Task::none && horizontal_position_ >= end_deg_;
+		return task_ == Task::none && is_horizontal_end();
 
-	return task_ == Task::none && horizontal_position_ >= end_deg_ && vertical_position_ == Vertical::down;
+	return task_ == Task::none && is_horizontal_end() && is_vertical_end();
 }
 
 float Scanner::read_mm(float horizontal_deg, Vertical vertical) const
 {
-	const auto vrt = static_cast<size_t>(vertical);
-	if (horizontal_deg < 0 || horizontal_deg > 360 || vrt > 2)
-		ErrorService::fuck(Error::invalid_parameter, "Invalid read position: horizontal {}, vertical {}.", horizontal_deg, vrt);
+	const auto ver_idx = static_cast<size_t>(vertical);
+	const auto hor_idx = static_cast<size_t>(std::round(horizontal_deg / scan_degrees));
 
-	return scan_result_[static_cast<size_t>(std::round(horizontal_deg / scan_degrees))][vrt];
+	if (task_ != Task::none)
+		ErrorService::fuck(Error::scan_already_running, "Cannot read scan result while scanning.");
+
+	if (horizontal_deg < 0 || horizontal_deg > 360 || ver_idx > 2)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid read position: horizontal {}, vertical {}.", horizontal_deg, ver_idx);
+
+	return scan_result_[hor_idx][ver_idx];
 }
 
 void Scanner::tick()
@@ -89,7 +112,7 @@ void Scanner::tick()
 
 	if (task_ == Task::scan_2d)
 	{
-		if (horizontal_position_ >= end_deg_)
+		if (is_horizontal_end())
 		{
 			last_task_ = task_;
 			task_ = Task::none;
@@ -100,7 +123,25 @@ void Scanner::tick()
 	}
 	else
 	{
-		/* TODO: Support 3d scan */
+		if (is_horizontal_end() && is_vertical_end())
+		{
+			last_task_ = task_;
+			task_ = Task::none;
+			return;
+		}
+
+		if (is_vertical_end())
+		{
+			vertical_up_direction_ ^= 1;
+			position_horizontal(horizontal_position_ + scan_degrees);
+		}
+		else
+		{
+			if (vertical_up_direction_)
+				position_vertical(static_cast<Vertical>(static_cast<size_t>(vertical_position_) + 1));
+			else
+				position_vertical(static_cast<Vertical>(static_cast<size_t>(vertical_position_) - 1));
+		}
 	}
 }
 
@@ -109,8 +150,6 @@ void Scanner::position_horizontal(float degrees)
 	horizontal_position_ = degrees;
 	const float pos = degrees * (3.0f / 4.0f);
 	horizontal_.position(pos);
-
-	std::cout << "position " << degrees << ", servo at " << pos << std::endl;
 }
 
 void Scanner::position_vertical(Vertical position)
@@ -133,10 +172,23 @@ void Scanner::position_vertical(Vertical position)
 
 void Scanner::write_mm(float horizontal_deg, Vertical vertical, float value)
 {
-	const auto vrt = static_cast<size_t>(vertical);
-	if (horizontal_deg < 0 || horizontal_deg > 360 || vrt > 2)
-		ErrorService::fuck(Error::invalid_parameter, "Invalid read position: horizontal {}, vertical {}.", horizontal_deg, vrt);
+	const auto ver_idx = static_cast<size_t>(vertical);
+	const auto hor_idx = static_cast<size_t>(std::round(horizontal_deg / scan_degrees));
 
-	scan_result_[static_cast<size_t>(std::round(horizontal_deg / scan_degrees))][vrt] = value;
+	if (horizontal_deg < 0 || horizontal_deg > 360 || ver_idx > 2)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid read position: horizontal {}, vertical {}.", horizontal_deg, ver_idx);
+
+	scan_result_[hor_idx][ver_idx] = value;
+}
+
+bool Scanner::is_vertical_end() const
+{
+	return (vertical_position_ == Vertical::up && vertical_up_direction_) ||
+		(vertical_position_ == Vertical::down && !vertical_up_direction_);
+}
+
+bool Scanner::is_horizontal_end() const
+{
+	return horizontal_position_ >= end_deg_ - 1;
 }
 } // drunk_vacuum

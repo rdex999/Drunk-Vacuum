@@ -77,9 +77,9 @@ int main()
 
 	sleep_ms(4000);
 
-	float start = 180 - 120;
-	float end = 180 + 120;
-	scanner.start_2d_scan(start, end);
+	float start = 180 - 180;
+	float end = 180 + 180;
+	scanner.start_3d_scan(start, end);
 
 	constexpr uint32_t frequency_hz = 100;
 	uint32_t last_tick_us = time_us_32() - 10;

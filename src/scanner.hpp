@@ -28,15 +28,17 @@ class Scanner
 public:
 	Scanner(HcSr04& ultrasonic, Servo& horizontal, Servo& vertical);
 
-	enum class Vertical { up, straight, down };
+	/* Keep this order */
+	enum class Vertical { down, straight, up };
 
 	void start_2d_scan(float start_deg, float end_deg);
+	void start_3d_scan(float start_deg, float end_deg);
 	[[nodiscard]] bool scan_ready() const;
 	[[nodiscard]] float read_mm(float horizontal_deg, Vertical vertical) const;
 
 	void tick();
 
-	static constexpr float scan_degrees = 15;
+	static constexpr float scan_degrees = 10;
 
 private:
 	enum class Task { none, scan_2d, scan_3d };
@@ -53,10 +55,13 @@ private:
 	float horizontal_position_ = horizontal_mid;
 	Vertical vertical_position_ = Vertical::straight;
 	float end_deg_ = 0;
-	std::array<std::array<float, 3>, 360 / static_cast<size_t>(scan_degrees)> scan_result_ {};
+	bool vertical_up_direction_ = false;
+	std::array<std::array<float, 3>, 360 / static_cast<size_t>(scan_degrees) + 1> scan_result_ {};
 
 	void position_horizontal(float degrees);
 	void position_vertical(Vertical position);
 	void write_mm(float horizontal_deg, Vertical vertical, float value);
+	[[nodiscard]] bool is_vertical_end() const;
+	[[nodiscard]] bool is_horizontal_end() const;
 };
 } // drunk_vacuum
