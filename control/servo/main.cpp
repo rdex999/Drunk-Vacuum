@@ -47,7 +47,7 @@ int main()
 	std::cout << "Using servo on pin " << pin << std::endl;
 	std::cout << "Initial position 135." << std::endl;
 
-	const Servo servo = Servo::create_sg90_270deg(pwm_manager, pin, 135);
+	Servo servo = Servo::create_sg90_270deg(pwm_manager, pin, 135);
 
 	while (true)
 	{

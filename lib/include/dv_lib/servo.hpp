@@ -27,17 +27,22 @@ namespace drunk_vacuum
 class Servo
 {
 public:
-	Servo(PwmManager& pwm_manager, uint gpio, float position, float start_us, float end_us, float cycle_us, float max_rotation);
+	Servo(PwmManager& pwm_manager, uint gpio, float position, float start_us, float end_us, float cycle_us, float max_rotation, float speed_deg_sec);
 
 	static Servo create_sg90_270deg(PwmManager& pwm_manager, uint gpio, float position);
 
-	void position(float degrees) const;
+	void position(float degrees);
+	[[nodiscard]] bool positioned() const;
 
 private:
-	float start_us_;
-	float end_us_;
-	float cycle_us_;
-	float max_rotation_;
+	const float start_us_;
+	const float end_us_;
+	const float cycle_us_;
+	const float max_rotation_;
+	const float speed_deg_sec_;
+	float position_;
+	float last_position_;
+	uint32_t last_pos_us_ = 0;
 	Pwm pwm_;	/* keep last by order */
 
 	[[nodiscard]] float calc_duty(float degrees) const;

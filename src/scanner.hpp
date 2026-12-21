@@ -53,7 +53,6 @@ private:
 	float horizontal_position_ = horizontal_mid;
 	Vertical vertical_position_ = Vertical::straight;
 	float end_deg_ = 0;
-	uint32_t last_pos_us_ = 0;
 	std::array<std::array<float, 3>, 360 / static_cast<size_t>(scan_degrees)> scan_result_ {};
 
 	void position_horizontal(float degrees);

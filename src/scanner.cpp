@@ -78,7 +78,7 @@ void Scanner::tick()
 		break;
 
 	case HcSr04::NOT_STARTED:
-		if (time_us_32() - last_pos_us_ > 200 * 1000)
+		if (horizontal_.positioned() && vertical_.positioned())
 			ultrasonic_.start_measure();
 		return;
 
@@ -109,7 +109,6 @@ void Scanner::position_horizontal(float degrees)
 	horizontal_position_ = degrees;
 	const float pos = degrees * (3.0f / 4.0f);
 	horizontal_.position(pos);
-	last_pos_us_ = time_us_32();
 
 	std::cout << "position " << degrees << ", servo at " << pos << std::endl;
 }
