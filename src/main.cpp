@@ -57,7 +57,6 @@ int main()
 
 	EncodedMotor motor_left = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_A, gpio::LEFT_DRIVE_ENCODER_A);
 	EncodedMotor motor_right = EncodedMotor::create_jga25_370_77rpm(drive_driver, l29b::Channel::CHANNEL_B, gpio::RIGHT_DRIVE_ENCODER_A);
-	motor_left.flip_read_direction();
 	motor_right.flip_read_direction();
 
 	HcSr04 ultrasonic(gpio::HCSR04_TRIG, gpio::HCSR04_ECHO);
@@ -95,23 +94,28 @@ int main()
 			{
 			case Interface::Action::start:
 				GlobalState::current = GlobalState::Action::cleanup;
+				std::cout << "start" << std::endl;
 				break;
 
 			case Interface::Action::pause:
 				GlobalState::current = GlobalState::Action::paused;
+				std::cout << "pause" << std::endl;
 				break;
 
 			case Interface::Action::stop:
 				GlobalState::current = GlobalState::Action::resting;
+				std::cout << "stop" << std::endl;
 				/* reset navigation and all */
 				break;
 
 			case Interface::Action::home:
 				GlobalState::current = GlobalState::Action::going_home;
+				std::cout << "home" << std::endl;
 				break;
 
 			case Interface::Action::reset:
 				GlobalState::current = GlobalState::Action::resting;
+				std::cout << "reset" << std::endl;
 				/* Not implemented */
 				break;
 
