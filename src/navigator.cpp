@@ -38,6 +38,11 @@ void Navigator::init(Scanner* scanner)
 	scanner_ = scanner;
 }
 
+void Navigator::tick(uint32_t)
+{
+	scanner_->tick();
+}
+
 bool Navigator::Cell::is_wall()		const { return value_ & WALL; }
 bool Navigator::Cell::is_cleaned()	const { return value_ & CLEANED; }
 bool Navigator::Cell::is_dirty()	const { return !is_cleaned(); }

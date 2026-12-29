@@ -123,9 +123,9 @@ int main()
 			}
 		}
 
-		scanner.tick();
 		motor_left.tick(delta_us);
 		motor_right.tick(delta_us);
+		Navigator::tick(delta_us);
 
 		const uint32_t tick_time_us = time_us_32() - tick_start_us;
 		sleep_ms(std::max(1000 / frequency_hz - tick_time_us, 1000 / frequency_hz));

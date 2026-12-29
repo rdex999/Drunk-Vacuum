@@ -31,6 +31,8 @@ class Navigator
 public:
 	static void init(Scanner* scanner);
 
+	static void tick(uint32_t delta_us);
+
 private:
 	class Cell
 	{
@@ -60,20 +62,6 @@ private:
 
 		uint8_t value_ = 0;
 	};
-
-	static constexpr float body_length_mm = 230;
-	static constexpr float body_width_mm = 210;
-	static constexpr float body_height_mm = 64;
-	static constexpr float body_floor_clearance_mm = 5;
-	static constexpr float dust_inlet_length_mm = 162;
-	static constexpr float dust_inlet_body_right_offset_mm = 25;
-	static constexpr float wheel_diam_mm = 68;
-	static constexpr float wheel_width_mm = 27;
-	static constexpr float wheels_distance_mm = body_width_mm + 5 * 2;
-	static constexpr float wheels_outer_distance_mm = wheels_distance_mm + wheel_width_mm;
-	static constexpr float robot_width_mm = wheels_outer_distance_mm;
-	static constexpr float robot_length_mm = body_length_mm + 58 + 35;
-	static constexpr float robot_height_mm = 100;
 
 	static constexpr size_t room_edge_cells = 301;
 	static constexpr size_t room_edge_length_mm = room_edge_cells * Cell::edge_length_mm;

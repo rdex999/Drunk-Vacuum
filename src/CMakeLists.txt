@@ -10,6 +10,12 @@ add_executable(drunk_vacuum main.cpp
         scanner.hpp
         navigator.cpp
         navigator.hpp
+        dimensions.hpp
+        drive.cpp
+        drive.hpp
+        specifications.hpp
+        vector.cpp
+        vector.hpp
 )
 pico_add_extra_outputs(drunk_vacuum)
 target_link_libraries(drunk_vacuum PRIVATE lib pico_stdlib)
