@@ -20,4 +20,10 @@
 
 namespace drunk_vacuum
 {
+void Navigator::init()
+{
+	static_assert(room_edge_length_mm % (10 * 100) == 0, "Room edge length (mm) must be convertable meters.");
+	static_assert(room_edge_length_mm % Cell::edge_length_mm == 0, "Room edge length (mm) must dividable by cell edge length.");
+	static_assert(room_area_mm2 % Cell::area_mm2 == 0, "Room area must divide by cell area.");
+}
 } // drunk_vacuum
