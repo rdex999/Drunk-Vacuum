@@ -18,15 +18,24 @@
 
 #include "navigator.hpp"
 
+#include <cmath>
+
 #include "dv_lib/error.hpp"
 
 namespace drunk_vacuum
 {
-void Navigator::init()
+void Navigator::init(Scanner* scanner)
 {
-	static_assert(room_edge_length_mm % (10 * 100) == 0, "Room edge length (mm) must be convertable meters.");
-	static_assert(room_edge_length_mm % Cell::edge_length_mm == 0, "Room edge length (mm) must dividable by cell edge length.");
 	static_assert(room_area_mm2 % Cell::area_mm2 == 0, "Room area must divide by cell area.");
+	static_assert(room_edge_cells % 2 != 0, "Room edge cells must be odd.");
+
+	map_access(0, 0);
+	map_access(5 * 100 * 10, 5 * 100 * 10);
+	map_access(-5 * 100 * 10, -5 * 100 * 10);
+	map_access(7500, 7500);
+	map_access(-7500, -7500);
+
+	scanner_ = scanner;
 }
 
 bool Navigator::Cell::is_wall()		const { return value_ & WALL; }
@@ -52,4 +61,38 @@ void Navigator::Cell::set_hill(float height_mm)
 
 	value_ |= static_cast<uint8_t>(height_mm) << HILL_MM_BIT;
 }
-} // drunk_vacuum
+
+Navigator::Cell& Navigator::root_map_index_access(uint x, uint y)
+{
+	if (x >= room_edge_cells || y >= room_edge_cells)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid position ({}, {})", x, y);
+
+	const uint index = y * room_edge_cells + x;
+	std::cout << "(" << x << ", " << y << ") - index " << index << std::endl;
+	return map_[index];
+}
+
+Navigator::Cell& Navigator::root_map_access(float x_mm, float y_mm)
+{
+	const uint x = static_cast<uint>(std::round(x_mm / Cell::edge_length_mm));
+	const uint y = static_cast<uint>(std::round(y_mm / Cell::edge_length_mm));
+	return root_map_index_access(x, y);
+}
+
+Navigator::Cell& Navigator::map_index_access(int x, int y)
+{
+	if (std::abs(x) * 2 >= room_edge_cells || std::abs(y) * 2 >= room_edge_cells)
+		ErrorService::fuck(Error::invalid_parameter, "Invalid map access position ({}, {})", x, y)	;
+
+	constexpr uint offset = room_edge_cells - map_origin_cell - 1;
+	return root_map_index_access(x + offset, y + offset);
+}
+
+Navigator::Cell& Navigator::map_access(float x_mm, float y_mm)
+{
+	std::cout << "(" << x_mm << ", " << y_mm << ") ";
+	const int x = static_cast<int>(std::round(x_mm / Cell::edge_length_mm));
+	const int y = static_cast<int>(std::round(y_mm / Cell::edge_length_mm));
+	return map_index_access(x, y);
+}
+}; // drunk_vacuum

@@ -32,6 +32,7 @@
 #include "interface.hpp"
 #include "isr_manager.hpp"
 #include "global_state.hpp"
+#include "navigator.hpp"
 #include "scanner.hpp"
 
 using namespace drunk_vacuum;
@@ -75,18 +76,15 @@ int main()
 	Scanner scanner(ultrasonic, horizontal_servo, vertical_servo);
 
 	sleep_ms(4000);
-
-	float start = 180 - 180;
-	float end = 180 + 180;
-	scanner.start_3d_scan(start, end);
+	Navigator::init(&scanner);
 
 	constexpr uint32_t frequency_hz = 100;
 	uint32_t last_tick_us = time_us_32() - 10;
-	bool printed = false;
 	while (true)
 	{
-		const uint32_t delta_us = time_us_32() - last_tick_us;
-		last_tick_us = time_us_32();
+		const uint32_t tick_start_us = time_us_32();
+		const uint32_t delta_us = tick_start_us - last_tick_us;
+		last_tick_us = tick_start_us;
 
 		if (Interface::Action action = interface.tick(); action != Interface::Action::none)
 		{
@@ -126,21 +124,11 @@ int main()
 		}
 
 		scanner.tick();
-
-		if (scanner.scan_ready() && !printed)
-		{
-			printed = true;
-			std::cout << "Scanned:\n";
-			for (float deg = start; deg <= end; deg += Scanner::scan_degrees)
-			{
-				std::cout << deg << " - straight: " << scanner.read_mm(deg, Scanner::Vertical::straight) << ", up: "
-					<< scanner.read_mm(deg, Scanner::Vertical::up) << ", down: " << scanner.read_mm(deg, Scanner::Vertical::down) << std::endl;
-			}
-		}
-
 		motor_left.tick(delta_us);
 		motor_right.tick(delta_us);
-		sleep_ms(1000 / frequency_hz);
+
+		const uint32_t tick_time_us = time_us_32() - tick_start_us;
+		sleep_ms(std::max(1000 / frequency_hz - tick_time_us, 1000 / frequency_hz));
 	}
 
 	return 0;

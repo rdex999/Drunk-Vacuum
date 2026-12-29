@@ -21,6 +21,7 @@
 #include <array>
 #include <cstdint>
 
+#include "scanner.hpp"
 #include "dv_lib/types.hpp"
 
 namespace drunk_vacuum
@@ -28,12 +29,14 @@ namespace drunk_vacuum
 class Navigator
 {
 public:
-	static void init();
+	static void init(Scanner* scanner);
 
 private:
 	class Cell
 	{
 	public:
+		Cell() : value_(0) {}
+
 		[[nodiscard]] bool is_wall() const;
 		[[nodiscard]] bool is_cleaned() const;
 		[[nodiscard]] bool is_dirty() const;
@@ -72,21 +75,29 @@ private:
 	static constexpr float robot_length_mm = body_length_mm + 58 + 35;
 	static constexpr float robot_height_mm = 100;
 
-	static constexpr size_t room_edge_length_mm = 15000;
-	static constexpr size_t room_edge_cells = room_edge_length_mm / Cell::edge_length_mm;
-	static constexpr size_t room_edge_length_m = room_edge_length_mm / 10 / 100;
-	static constexpr size_t room_area_m2 = room_edge_length_m * room_edge_length_m;
+	static constexpr size_t room_edge_cells = 301;
+	static constexpr size_t room_edge_length_mm = room_edge_cells * Cell::edge_length_mm;
 	static constexpr size_t room_area_mm2 = room_edge_length_mm * room_edge_length_mm;
+	[[deprecated]] static constexpr size_t room_area_m2_apprx = room_area_mm2 / 1000000;
+
+	static constexpr uint map_origin_cell = room_edge_cells / 2;
 
 	static constexpr size_t map_cells = room_area_mm2 / Cell::area_mm2;
 	static constexpr size_t map_size = sizeof(Cell) * map_cells;
 
-	static std::array<Cell, map_cells> map_;
+	inline static Scanner* scanner_ = nullptr;
+	inline static std::array<Cell, map_cells> map_ {};
 
-	/** Access the map by indices where (0, 0) is at the top left. */
-	static Cell& root_map_access(uint x, uint y);
+	/** Access the map by indices where the origin is at the top left. */
+	static Cell& root_map_index_access(uint x, uint y);
 
-	/** Access the map by position where (0, 0) is at the top left. */
+	/** Access the map by position where the origin is at the top left. */
 	static Cell& root_map_access(float x_mm, float y_mm);
+
+	/** Access the map by indices where the origin is at the middle. */
+	static Cell& map_index_access(int x, int y);
+
+	/** Access the map by position where the origin is at the middle. */
+	static Cell& map_access(float x_mm, float y_mm);
 };
 } // drunk_vacuum
