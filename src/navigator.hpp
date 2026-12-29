@@ -53,6 +53,8 @@ private:
 		static constexpr uint8_t HILL_MM_BIT	= 2;
 		static constexpr uint8_t HILL_MM_MASK	= 0b11111 << HILL_MM_BIT;
 
+		static constexpr float max_hill_height_mm = (HILL_MM_MASK >> HILL_MM_BIT);
+
 		uint8_t value_ = 0;
 	};
 
@@ -81,6 +83,10 @@ private:
 
 	static std::array<Cell, map_cells> map_;
 
+	/** Access the map by indices where (0, 0) is at the top left. */
 	static Cell& root_map_access(uint x, uint y);
+
+	/** Access the map by position where (0, 0) is at the top left. */
+	static Cell& root_map_access(float x_mm, float y_mm);
 };
 } // drunk_vacuum
