@@ -29,12 +29,6 @@ void Navigator::init(Scanner* scanner)
 	static_assert(room_area_mm2 % Cell::area_mm2 == 0, "Room area must divide by cell area.");
 	static_assert(room_edge_cells % 2 != 0, "Room edge cells must be odd.");
 
-	map_access(0, 0);
-	map_access(5 * 100 * 10, 5 * 100 * 10);
-	map_access(-5 * 100 * 10, -5 * 100 * 10);
-	map_access(7500, 7500);
-	map_access(-7500, -7500);
-
 	scanner_ = scanner;
 }
 
@@ -73,7 +67,6 @@ Navigator::Cell& Navigator::root_map_index_access(uint x, uint y)
 		ErrorService::fuck(Error::invalid_parameter, "Invalid position ({}, {})", x, y);
 
 	const uint index = y * room_edge_cells + x;
-	std::cout << "(" << x << ", " << y << ") - index " << index << std::endl;
 	return map_[index];
 }
 
@@ -95,7 +88,6 @@ Navigator::Cell& Navigator::map_index_access(int x, int y)
 
 Navigator::Cell& Navigator::map_access(float x_mm, float y_mm)
 {
-	std::cout << "(" << x_mm << ", " << y_mm << ") ";
 	const int x = static_cast<int>(std::round(x_mm / Cell::edge_length_mm));
 	const int y = static_cast<int>(std::round(y_mm / Cell::edge_length_mm));
 	return map_index_access(x, y);

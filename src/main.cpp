@@ -34,6 +34,7 @@
 #include "global_state.hpp"
 #include "navigator.hpp"
 #include "scanner.hpp"
+#include "vector.hpp"
 
 using namespace drunk_vacuum;
 
@@ -77,6 +78,36 @@ int main()
 
 	sleep_ms(4000);
 	Navigator::init(&scanner);
+
+	Vector v1(1, 5);
+	v1.print();
+	v1 = v1.increase(10);
+	v1.print();
+	std::cout << std::endl;
+
+	Vector v2(1, 1);
+	v2.print();
+	v2 = v2.increase(10);
+	v2.print();
+	std::cout << std::endl;
+
+	Vector v3(1, -3);
+	v3.print();
+	v3 = v3.increase(10);
+	v3.print();
+	std::cout << std::endl;
+
+	Vector v4(-1, -3);
+	v4.print();
+	v4 = v4.increase(10);
+	v4.print();
+	std::cout << std::endl;
+
+	Vector v5(-1, 3);
+	v5.print();
+	v5 = v5.increase(10);
+	v5.print();
+	std::cout << std::endl;
 
 	constexpr uint32_t frequency_hz = 100;
 	uint32_t last_tick_us = time_us_32() - 10;

@@ -26,7 +26,13 @@ public:
 	Vector(float x, float y);
 	Vector() = default;
 
+	[[nodiscard]] double magnitude() const;
 	[[nodiscard]] double angle() const;
+	[[nodiscard]] Vector increase(float value) const;
+	void print() const;
+
+	friend Vector operator+(const Vector& lhs, const Vector& rhs);
+	friend Vector operator-(const Vector& lhs, const Vector& rhs);
 
 	float x = 0;
 	float y = 0;

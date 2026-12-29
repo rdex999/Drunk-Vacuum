@@ -19,6 +19,9 @@
 #include "vector.hpp"
 
 #include <cmath>
+#include <iostream>
+
+#include "dv_lib/error.hpp"
 
 namespace drunk_vacuum
 {
@@ -27,8 +30,39 @@ Vector::Vector(float x, float y)
 {
 }
 
+double Vector::magnitude() const
+{
+	return std::sqrt(std::pow(x, 2) + std::pow(y, 2));
+}
+
 double Vector::angle() const
 {
 	return std::numbers::pi / 2 - std::atan2(static_cast<double>(y), static_cast<double>(x));
+}
+
+Vector Vector::increase(float value) const
+{
+	if (x == 0 && y == 0)
+		ErrorService::fuck(Error::unsuitable_vector, "Cannot increase a vector of (0, 0).");
+
+	const double mag = magnitude();
+	const double frac = (value + mag) / mag;
+
+	return { x * static_cast<float>(frac), y * static_cast<float>(frac) };
+}
+
+void Vector::print() const
+{
+	std::cout << "(" << x << ", " << y << ")";
+}
+
+Vector operator+(const Vector& lhs, const Vector& rhs)
+{
+	return { lhs.x + rhs.x, lhs.y + rhs.y };
+}
+
+Vector operator-(const Vector& lhs, const Vector& rhs)
+{
+	return { lhs.x - rhs.x, lhs.y - rhs.y };
 }
 } // drunk_vacuum

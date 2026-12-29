@@ -33,6 +33,8 @@ enum class Error : uint8_t
 	out_of_state_machines,
 	cannot_add_pio_program,
 	scan_already_running,
+	unsuitable_vector,
+	already_driving,
 };
 
 class ErrorService

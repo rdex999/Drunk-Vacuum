@@ -16,6 +16,8 @@ add_executable(drunk_vacuum main.cpp
         specifications.hpp
         vector.cpp
         vector.hpp
+        math.cpp
+        math.hpp
 )
 pico_add_extra_outputs(drunk_vacuum)
 target_link_libraries(drunk_vacuum PRIVATE lib pico_stdlib)

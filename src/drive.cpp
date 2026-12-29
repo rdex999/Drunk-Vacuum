@@ -18,6 +18,8 @@
 
 #include "drive.hpp"
 
+#include "dv_lib/error.hpp"
+
 namespace drunk_vacuum
 {
 Drive::Drive(EncodedMotor& right, EncodedMotor& left)
@@ -45,5 +47,18 @@ void Drive::task_abort()
 
 void Drive::drive(float distance_mm, float speed_mm_sec)
 {
+	if (task_ != Task::none)
+		ErrorService::fuck(Error::already_driving, "Cannot give a new drive task while driving. (stop drinking)");
+
+	const float rpm = mm_sec_to_rpm(speed_mm_sec);
+	end_mm_ = position_mm_.increase(distance_mm);
+	task_ = Task::linear_drive;
+	right_.spin_at_rpm(rpm);
+	left_.spin_at_rpm(rpm);
+}
+
+float Drive::mm_sec_to_rpm(float speed_mm_sec)
+{
+	return speed_mm_sec / dimension::wheel_diam_mm * 60;
 }
 } // drunk_vacuum

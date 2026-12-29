@@ -52,6 +52,9 @@ private:
 	Task task_ = Task::none;
 	Vector position_mm_ {};
 	float angle_ = 0;
-	Vector dest_mm_;
+	Vector mid_mm_;
+	Vector end_mm_;
+
+	[[nodiscard]] static float mm_sec_to_rpm(float speed_mm_sec);
 };
 } // drunk_vacuum
