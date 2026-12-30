@@ -36,7 +36,7 @@ public:
 
 	[[nodiscard]] bool task_finished() const;
 	void task_abort();
-	void drive(float distance_mm, float speed_mm_sec = max_speed_mm_sec);
+	void linear_drive(float distance_mm, float speed_mm_sec = max_speed_mm_sec);
 	void inplace_turn(float orientation);
 	void turn(const Vector& mid, const Vector& end);
 
@@ -45,17 +45,29 @@ private:
 	{
 		none,
 		linear_drive,
+		stop,
 	};
+
+	static constexpr float safe_stopping_distance_mm = 35;
+	static constexpr float max_deacceleration_mm_sec2 = 1300;
 
 	EncodedMotor& right_;
 	EncodedMotor& left_;
 	Task task_ = Task::none;
-	Vector position_mm_ {};
+	Vector position_mm_;
 	float angle_ = 0;
+	Vector start_mm_;
 	Vector mid_mm_;
 	Vector end_mm_;
+	Vector target_direc_mm_;
+	float integral_error_ = 0;
+	float left_target_mm_sec_ = 0;
+	float right_target_mm_sec_ = 0;
+	float acceleration_mm_sec2_ = 0;
 
+	void stop(uint32_t delta_us);
 	[[nodiscard]] static float mm_sec_to_rpm(float speed_mm_sec);
 	void update_position();
+	void fix_position(uint32_t delta_us);
 };
 } // drunk_vacuum

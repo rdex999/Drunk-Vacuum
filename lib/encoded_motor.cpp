@@ -86,7 +86,7 @@ float EncodedMotor::revolutions() const
 void EncodedMotor::spin_at_rpm(float rpm)
 {
 	requested_rpm_ = rpm;
-	integral_error_ = 0;
+	// integral_error_ = 0;
 }
 
 void EncodedMotor::spin_at_duty(float duty)
@@ -115,8 +115,8 @@ float EncodedMotor::count_to_revolutions(int32_t cnt) const
 
 void EncodedMotor::rpm_pi_duty(uint32_t delta_us)
 {
-	constexpr float kp = 1.3;
-	constexpr float ki = 17;
+	constexpr float kp = 1;
+	constexpr float ki = 30;
 
 	const float dt_sec = static_cast<float>(delta_us) / 1000000.0f;
 	const float actual_rpm = get_rpm(delta_us);
