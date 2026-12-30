@@ -37,11 +37,11 @@ public:
 	void flip_dir_a();
 	void flip_dir_b();
 
-	static constexpr float l298n_freq_hz = 15000;
+	static constexpr float l298n_freq_hz = 22000;
 	static constexpr float l293d_freq_hz = 50;
 
 private:
-	static constexpr float min_duty = 0.001;
+	static constexpr float min_duty = 0.1;
 
 	const float frequency_hz_;
 	bool direction_a = false;

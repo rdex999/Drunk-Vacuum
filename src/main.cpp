@@ -77,11 +77,12 @@ int main()
 	Interface interface(pwm_manager, top_button, bottom_button);
 	Scanner scanner(ultrasonic, horizontal_servo, vertical_servo);
 
-	sleep_ms(6000);
+	sleep_ms(5 * 1000);
 	Drive drive(motor_right, motor_left);
 	Navigator::init(&scanner, &drive);
 
-	drive.linear_drive(15 * 10);
+	// motor_left.spin_at_rpm(30);
+	drive.linear_drive(15 * 10, 270);
 
 	uint32_t last_tick_us = time_us_32() - 10;
 	float left_revs = 0;
@@ -128,6 +129,7 @@ int main()
 			}
 		}
 
+		// std::cout << "rpm " << motor_left.get_rpm(delta_us) << std::endl;
 		Navigator::tick(delta_us);
 
 		const uint32_t tick_time_us = time_us_32() - tick_start_us;

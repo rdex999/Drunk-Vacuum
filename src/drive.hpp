@@ -48,7 +48,7 @@ private:
 		stop,
 	};
 
-	static constexpr float safe_stopping_distance_mm = 35;
+	static constexpr float safe_stopping_distance_mm = 50;
 	static constexpr float max_deacceleration_mm_sec2 = 1300;
 
 	EncodedMotor& right_;

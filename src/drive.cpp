@@ -84,7 +84,7 @@ void Drive::tick(uint32_t delta_us)
 			else
 				right_target_mm_sec_ += delta_speed;
 
-			// std::cout << "acceleration " << acceleration_mm_sec2_ << " mm/sec^2, speed " << speed << " mm/sec" << " target " << left_target_mm_sec_ << " mm/sec" << std::endl;
+			std::cout << "acceleration " << acceleration_mm_sec2_ << " mm/sec^2, speed " << speed << " mm/sec" << " target " << left_target_mm_sec_ << " mm/sec" << std::endl;
 			fix_position(delta_us);
 		}
 
@@ -153,7 +153,7 @@ void Drive::update_position()
 
 void Drive::fix_position(uint32_t delta_us)
 {
-	constexpr float kp = 1000;
+	constexpr float kp = 350;
 	constexpr float ki = 1000;
 
 	const float target_angle = target_direc_mm_.angle();

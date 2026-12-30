@@ -115,8 +115,8 @@ float EncodedMotor::count_to_revolutions(int32_t cnt) const
 
 void EncodedMotor::rpm_pi_duty(uint32_t delta_us)
 {
-	constexpr float kp = 1;
-	constexpr float ki = 30;
+	constexpr float kp = 0.6;
+	constexpr float ki = 40;
 
 	const float dt_sec = static_cast<float>(delta_us) / 1000000.0f;
 	const float actual_rpm = get_rpm(delta_us);
