@@ -26,13 +26,18 @@ public:
 	Vector(float x, float y);
 	Vector() = default;
 
-	[[nodiscard]] double magnitude() const;
-	[[nodiscard]] double angle() const;
+	static Vector from_polar(float magnitude, float angle);
+
+	[[nodiscard]] float magnitude() const;
+	[[nodiscard]] float angle() const;
 	[[nodiscard]] Vector increase(float value) const;
 	void print() const;
 
 	friend Vector operator+(const Vector& lhs, const Vector& rhs);
 	friend Vector operator-(const Vector& lhs, const Vector& rhs);
+	Vector& operator+=(const Vector& rhs);
+	Vector& operator-=(const Vector& rhs);
+	bool operator==(const Vector& rhs) const;
 
 	float x = 0;
 	float y = 0;

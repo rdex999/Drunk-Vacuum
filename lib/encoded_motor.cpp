@@ -63,7 +63,9 @@ void EncodedMotor::tick(uint32_t delta_us)
 	if (requested_rpm_ != no_rpm_val)
 		rpm_pi_duty(delta_us);
 
-	current_count_ = count();
+	const int32_t new_cnt = count();
+	delta_count_ = new_cnt - current_count_;
+	current_count_ = new_cnt;
 }
 
 int32_t EncodedMotor::count() const
@@ -73,9 +75,7 @@ int32_t EncodedMotor::count() const
 
 int32_t EncodedMotor::delta_count() const
 {
-	const int32_t cnt = count();
-	const int32_t old_cnt = current_count_;
-	return cnt - old_cnt;
+	return delta_count_;
 }
 
 float EncodedMotor::revolutions() const

@@ -21,6 +21,7 @@
 #include <array>
 #include <cstdint>
 
+#include "drive.hpp"
 #include "scanner.hpp"
 #include "dv_lib/types.hpp"
 
@@ -29,7 +30,7 @@ namespace drunk_vacuum
 class Navigator
 {
 public:
-	static void init(Scanner* scanner);
+	static void init(Scanner* scanner, Drive* drive);
 
 	static void tick(uint32_t delta_us);
 
@@ -74,6 +75,7 @@ private:
 	static constexpr size_t map_size = sizeof(Cell) * map_cells;
 
 	inline static Scanner* scanner_ = nullptr;
+	inline static Drive* drive_ = nullptr;
 	inline static std::array<Cell, map_cells> map_ {};
 
 	/** Access the map by indices where the origin is at the top left. */

@@ -19,6 +19,7 @@
 #include <iostream>
 #include <pico/stdlib.h>
 
+#include "drive.hpp"
 #include "dv_lib/cinderson_vacuum.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dv_lib/hc_sr04.hpp"
@@ -77,40 +78,11 @@ int main()
 	Scanner scanner(ultrasonic, horizontal_servo, vertical_servo);
 
 	sleep_ms(4000);
-	Navigator::init(&scanner);
+	Drive drive(motor_right, motor_left);
+	Navigator::init(&scanner, &drive);
 
-	Vector v1(1, 5);
-	v1.print();
-	v1 = v1.increase(10);
-	v1.print();
-	std::cout << std::endl;
-
-	Vector v2(1, 1);
-	v2.print();
-	v2 = v2.increase(10);
-	v2.print();
-	std::cout << std::endl;
-
-	Vector v3(1, -3);
-	v3.print();
-	v3 = v3.increase(10);
-	v3.print();
-	std::cout << std::endl;
-
-	Vector v4(-1, -3);
-	v4.print();
-	v4 = v4.increase(10);
-	v4.print();
-	std::cout << std::endl;
-
-	Vector v5(-1, 3);
-	v5.print();
-	v5 = v5.increase(10);
-	v5.print();
-	std::cout << std::endl;
-
-	constexpr uint32_t frequency_hz = 100;
 	uint32_t last_tick_us = time_us_32() - 10;
+	float left_revs = 0;
 	while (true)
 	{
 		const uint32_t tick_start_us = time_us_32();
@@ -154,12 +126,10 @@ int main()
 			}
 		}
 
-		motor_left.tick(delta_us);
-		motor_right.tick(delta_us);
 		Navigator::tick(delta_us);
 
 		const uint32_t tick_time_us = time_us_32() - tick_start_us;
-		sleep_ms(std::max(1000 / frequency_hz - tick_time_us, 1000 / frequency_hz));
+		sleep_ms(std::min(1000 / 100 - tick_time_us, 0UL));
 	}
 
 	return 0;

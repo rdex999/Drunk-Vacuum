@@ -30,6 +30,7 @@ constexpr float wheel_diam_mm = 68;
 constexpr float wheel_width_mm = 27;
 constexpr float wheels_distance_mm = body_width_mm + 5 * 2;
 constexpr float wheels_outer_distance_mm = wheels_distance_mm + wheel_width_mm;
+constexpr float wheel_circumference_mm = std::numbers::pi_v<float> * wheel_diam_mm;
 constexpr float robot_width_mm = wheels_outer_distance_mm;
 constexpr float robot_length_mm = body_length_mm + 58 + 35;
 constexpr float robot_height_mm = 100;

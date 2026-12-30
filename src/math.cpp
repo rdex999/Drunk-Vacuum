@@ -22,13 +22,18 @@
 
 namespace drunk_vacuum
 {
-std::pair<double, double> Math::solve_quadratic(double a, double b, double c)
+std::pair<float, float > Math::solve_quadratic(float a, float b, float c)
 {
-	const double d = std::pow(b, 2) - 4 * a * c;
-	const double sq = std::sqrt(d);
+	const float d = std::powf(b, 2) - 4 * a * c;
+	const float sq = std::sqrtf(d);
 
-	const double x1 = (-b + sq) / (2 * a);
-	const double x2 = (-b - sq) / (2 * a);
+	const float x1 = (-b + sq) / (2 * a);
+	const float x2 = (-b - sq) / (2 * a);
 	return { x1, x2 };
+}
+
+float Math::rad2deg(float rad)
+{
+	return rad / (2 * std::numbers::pi_v<float>) * 360;
 }
 } // drunk_vacuum

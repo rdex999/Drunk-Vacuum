@@ -30,14 +30,19 @@ Vector::Vector(float x, float y)
 {
 }
 
-double Vector::magnitude() const
+Vector Vector::from_polar(float magnitude, float angle)
 {
-	return std::sqrt(std::pow(x, 2) + std::pow(y, 2));
+	return { magnitude * std::sinf(angle), magnitude * std::cosf(angle) };
 }
 
-double Vector::angle() const
+float Vector::magnitude() const
 {
-	return std::numbers::pi / 2 - std::atan2(static_cast<double>(y), static_cast<double>(x));
+	return std::sqrtf(std::powf(x, 2) + std::powf(y, 2));
+}
+
+float Vector::angle() const
+{
+	return std::numbers::pi_v<float> / 2 - std::atan2f(y, x);
 }
 
 Vector Vector::increase(float value) const
@@ -64,5 +69,22 @@ Vector operator+(const Vector& lhs, const Vector& rhs)
 Vector operator-(const Vector& lhs, const Vector& rhs)
 {
 	return { lhs.x - rhs.x, lhs.y - rhs.y };
+}
+
+Vector& Vector::operator+=(const Vector& rhs)
+{
+	*this = *this + rhs;
+	return *this;
+}
+
+Vector& Vector::operator-=(const Vector& rhs)
+{
+	*this = *this - rhs;
+	return *this;
+}
+
+bool Vector::operator==(const Vector& rhs) const
+{
+	return x == rhs.x && y == rhs.y;
 }
 } // drunk_vacuum

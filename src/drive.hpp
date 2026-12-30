@@ -32,7 +32,7 @@ public:
 
 	void tick(uint32_t delta_us);
 
-	static constexpr float max_speed_mm_sec = dimension::wheel_diam_mm * specs::drive_motors_max_rpm / 60;
+	static constexpr float max_speed_mm_sec = dimension::wheel_circumference_mm * specs::drive_motors_max_rpm / 60;
 
 	[[nodiscard]] bool task_finished() const;
 	void task_abort();
@@ -56,5 +56,6 @@ private:
 	Vector end_mm_;
 
 	[[nodiscard]] static float mm_sec_to_rpm(float speed_mm_sec);
+	void update_position();
 };
 } // drunk_vacuum

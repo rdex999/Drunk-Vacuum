@@ -60,6 +60,7 @@ private:
 	uint ticks_per_motor_spin_;
 
 	int32_t current_count_ = 0;
+	int32_t delta_count_ = 0;
 	int32_t count_direction_ = 1;
 	float requested_rpm_ = no_rpm_val;
 

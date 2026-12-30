@@ -25,6 +25,7 @@ namespace drunk_vacuum
 class Math
 {
 public:
-	static std::pair<double, double> solve_quadratic(double a, double b, double c);
+	static std::pair<float, float> solve_quadratic(float a, float b, float c);
+	static float rad2deg(float rad);
 };
 } // drunk_vacuum

@@ -18,6 +18,7 @@
 
 #include "drive.hpp"
 
+#include "math.hpp"
 #include "dv_lib/error.hpp"
 
 namespace drunk_vacuum
@@ -29,10 +30,13 @@ Drive::Drive(EncodedMotor& right, EncodedMotor& left)
 
 void Drive::tick(uint32_t delta_us)
 {
-
-
 	left_.tick(delta_us);
 	right_.tick(delta_us);
+
+	update_position();
+
+	position_mm_.print();
+	std::cout << " at " << Math::rad2deg(angle_) << "\n" << std::endl;
 }
 
 bool Drive::task_finished() const
@@ -59,6 +63,18 @@ void Drive::drive(float distance_mm, float speed_mm_sec)
 
 float Drive::mm_sec_to_rpm(float speed_mm_sec)
 {
-	return speed_mm_sec / dimension::wheel_diam_mm * 60;
+	return speed_mm_sec / dimension::wheel_circumference_mm * 60;
+}
+
+void Drive::update_position()
+{
+	const float left_mm = left_.delta_revolutions() * dimension::wheel_circumference_mm;
+	const float right_mm = right_.delta_revolutions() * dimension::wheel_circumference_mm;
+	const float delta_mm = left_mm - right_mm; 		/* positive - turning right, negative - turning left */
+
+	const float distance_mm = (left_mm + right_mm) / 2;
+	const float alpha = delta_mm / dimension::wheels_distance_mm;
+	position_mm_ += Vector::from_polar(distance_mm, angle_ + alpha / 2);
+	angle_ += alpha;
 }
 } // drunk_vacuum

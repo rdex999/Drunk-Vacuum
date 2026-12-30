@@ -24,17 +24,19 @@
 
 namespace drunk_vacuum
 {
-void Navigator::init(Scanner* scanner)
+void Navigator::init(Scanner* scanner, Drive* drive)
 {
 	static_assert(room_area_mm2 % Cell::area_mm2 == 0, "Room area must divide by cell area.");
 	static_assert(room_edge_cells % 2 != 0, "Room edge cells must be odd.");
 
 	scanner_ = scanner;
+	drive_ = drive;
 }
 
-void Navigator::tick(uint32_t)
+void Navigator::tick(uint32_t delta_us)
 {
 	scanner_->tick();
+	drive_->tick(delta_us);
 }
 
 bool Navigator::Cell::is_wall()		const { return value_ & WALL; }
