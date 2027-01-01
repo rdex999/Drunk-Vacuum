@@ -32,7 +32,7 @@ Vector::Vector(float x, float y)
 
 Vector Vector::from_polar(float magnitude, const Angle& angle)
 {
-	return { magnitude * std::sinf(angle.get()), magnitude * std::cosf(angle.get()) };
+	return { magnitude * std::sinf(angle.radians()), magnitude * std::cosf(angle.radians()) };
 }
 
 float Vector::magnitude() const

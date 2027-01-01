@@ -38,7 +38,6 @@ public:
 	[[nodiscard]] bool task_finished() const;
 	void task_abort();
 	void linear_drive(float distance_mm, float speed_mm_sec = max_speed_mm_sec);
-	void inplace_turn(float orientation);
 	void turn(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec);
 
 private:
@@ -71,6 +70,6 @@ private:
 	void stop(uint32_t delta_us);
 	[[nodiscard]] static float mm_sec_to_rpm(float speed_mm_sec);
 	void update_position();
-	void fix_position(uint32_t delta_us);
+	void angle_pi_fix(uint32_t delta_us, const Angle& target_angle);
 };
 } // drunk_vacuum

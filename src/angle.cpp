@@ -27,41 +27,42 @@ Angle::Angle(float rads)
 {
 }
 
-float Angle::get() const
+float Angle::rad_to_deg(float rads)
+{
+	return rads / PI * 180;
+}
+
+float Angle::deg_to_rad(float degs)
+{
+	return degs / 180 * PI;
+}
+
+float Angle::radians() const
 {
 	return rads_;
 }
 
-void Angle::set(float rads)
+void Angle::set_radians(float rads)
 {
 	rads_ = normalize(rads);
 }
 
+float Angle::as_2pi_rads() const
+{
+	if (rads_ < 0)
+		return 2 * PI + rads_;
+
+	return rads_;
+}
+
+float Angle::as_360_degs() const
+{
+	return rad_to_deg(as_2pi_rads());
+}
+
 float Angle::degrees() const
 {
-	return rads_ / PI * 180;
-}
-
-bool Angle::is_left_of(const Angle& angle) const
-{
-	return rads_ < angle.get();
-}
-
-bool Angle::is_right_of(const Angle& angle) const
-{
-	return rads_ > angle.get();
-}
-
-Angle& Angle::operator+=(const Angle& rhs)
-{
-	rads_ = normalize(rads_ + rhs.get());
-	return *this;
-}
-
-Angle& Angle::operator-=(const Angle& rhs)
-{
-	rads_ = normalize(rads_ - rhs.get());
-	return *this;
+	return rad_to_deg(rads_);
 }
 
 float Angle::normalize(float rads)
@@ -69,7 +70,7 @@ float Angle::normalize(float rads)
 	rads = std::fmod(rads, 2 * PI);
 
 	if (rads > PI)
-		rads = 2 * PI - rads;
+		rads -= -2 * PI;
 
 	else if (rads < -PI)
 		rads += 2 * PI;
@@ -77,15 +78,47 @@ float Angle::normalize(float rads)
 	return rads;
 }
 
-Angle operator+(const Angle& lhs, const Angle& rhs)
+Angle& Angle::operator+=(const Angle& rhs)
 {
-	Angle lhs1(lhs);
-	return lhs1 += rhs;
+	rads_ = normalize(rads_ + rhs.radians());
+	return *this;
 }
 
-Angle operator-(const Angle& lhs, const Angle& rhs)
+Angle& Angle::operator-=(const Angle& rhs)
 {
-	Angle lhs1(lhs);
-	return lhs1 -= rhs;
+	rads_ = normalize(rads_ - rhs.radians());
+	return *this;
+}
+
+Angle Angle::operator+(const Angle& rhs) const
+{
+	return rads_ + rhs.radians();
+}
+
+Angle Angle::operator-(const Angle& rhs) const
+{
+	return rads_ - rhs.radians();
+}
+
+Angle& Angle::operator+=(float rhs)
+{
+	rads_ = normalize(rads_ + rhs);
+	return *this;
+}
+
+Angle& Angle::operator-=(float rhs)
+{
+	rads_ = normalize(rads_ - rhs);
+	return *this;
+}
+
+Angle Angle::operator+(float rhs) const
+{
+	return rads_ + rhs;
+}
+
+Angle Angle::operator-(float rhs) const
+{
+	return rads_ - rhs;
 }
 } // drunk_vacuum

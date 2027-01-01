@@ -30,16 +30,24 @@ public:
 	Angle(float rads);
 	Angle() = default;
 
-	[[nodiscard]] float get() const;
-	void set(float rads);
+	static float rad_to_deg(float rads);
+	static float deg_to_rad(float degs);
+
+	[[nodiscard]] float radians() const;
 	[[nodiscard]] float degrees() const;
-	[[nodiscard]] bool is_left_of(const Angle& angle) const;
-	[[nodiscard]] bool is_right_of(const Angle& angle) const;
+	void set_radians(float rads);
+	[[nodiscard]] float as_2pi_rads() const;
+	[[nodiscard]] float as_360_degs() const;
 
 	Angle& operator+=(const Angle& rhs);
 	Angle& operator-=(const Angle& rhs);
-	friend Angle operator+(const Angle& lhs, const Angle& rhs);
-	friend Angle operator-(const Angle& lhs, const Angle& rhs);
+	Angle operator+(const Angle& rhs) const;
+	Angle operator-(const Angle& rhs) const;
+
+	Angle& operator+=(float rhs);
+	Angle& operator-=(float rhs);
+	Angle operator+(float rhs) const;
+	Angle operator-(float rhs) const;
 
 private:
 	float rads_ = 0;
