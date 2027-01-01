@@ -82,7 +82,8 @@ int main()
 	Navigator::init(&scanner, &drive);
 
 	// motor_left.spin_at_rpm(30);
-	drive.linear_drive(15 * 10, 270);
+	// drive.linear_drive(15 * 10, 270);
+	drive.turn({-30, 30}, -0.5 * PI, 30);
 
 	constexpr uint32_t freq_hz = 100;
 	uint32_t tick_start_us = time_us_32();

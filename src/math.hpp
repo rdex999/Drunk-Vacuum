@@ -26,6 +26,5 @@ class Math
 {
 public:
 	static std::pair<float, float> solve_quadratic(float a, float b, float c);
-	static float rad2deg(float rad);
 };
 } // drunk_vacuum

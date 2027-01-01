@@ -31,9 +31,4 @@ std::pair<float, float > Math::solve_quadratic(float a, float b, float c)
 	const float x2 = (-b - sq) / (2 * a);
 	return { x1, x2 };
 }
-
-float Math::rad2deg(float rad)
-{
-	return rad / (2 * std::numbers::pi_v<float>) * 360;
-}
 } // drunk_vacuum

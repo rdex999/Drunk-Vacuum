@@ -17,6 +17,7 @@
  */
 
 #pragma once
+#include "angle.hpp"
 
 namespace drunk_vacuum
 {
@@ -26,10 +27,10 @@ public:
 	Vector(float x, float y);
 	Vector() = default;
 
-	static Vector from_polar(float magnitude, float angle);
+	static Vector from_polar(float magnitude, const Angle& angle);
 
 	[[nodiscard]] float magnitude() const;
-	[[nodiscard]] float angle() const;
+	[[nodiscard]] Angle angle() const;
 	[[nodiscard]] Vector increase(float value) const;
 	void print() const;
 

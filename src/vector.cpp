@@ -30,9 +30,9 @@ Vector::Vector(float x, float y)
 {
 }
 
-Vector Vector::from_polar(float magnitude, float angle)
+Vector Vector::from_polar(float magnitude, const Angle& angle)
 {
-	return { magnitude * std::sinf(angle), magnitude * std::cosf(angle) };
+	return { magnitude * std::sinf(angle.get()), magnitude * std::cosf(angle.get()) };
 }
 
 float Vector::magnitude() const
@@ -40,9 +40,9 @@ float Vector::magnitude() const
 	return std::sqrtf(std::powf(x, 2) + std::powf(y, 2));
 }
 
-float Vector::angle() const
+Angle Vector::angle() const
 {
-	return std::numbers::pi_v<float> / 2 - std::atan2f(y, x);
+	return PI / 2 - std::atan2f(y, x);
 }
 
 Vector Vector::increase(float value) const

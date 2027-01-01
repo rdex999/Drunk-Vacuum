@@ -20,7 +20,6 @@
 
 #include <cmath>
 
-#include "math.hpp"
 #include "dv_lib/error.hpp"
 
 namespace drunk_vacuum
@@ -41,7 +40,6 @@ void Drive::tick(uint32_t delta_us)
 	{
 	case Task::none:
 		break;
-
 	case Task::linear_drive:
 	{
 		const float target_distance = target_direc_mm_.magnitude();
@@ -52,12 +50,12 @@ void Drive::tick(uint32_t delta_us)
 			fix_position(delta_us);
 		break;
 	}
-
 	case Task::stop:
 	{
-		const float target_distance = target_direc_mm_.magnitude();
-		const float traveled_distance = (start_mm_ - position_mm_).magnitude();
-		if (std::abs(target_direc_mm_.angle() - angle_) < 0.5 && traveled_distance > target_distance - 1)
+		const float target_displacement = (end_mm_ - start_mm_).magnitude();
+		const float traveled_displacement = (start_mm_ - position_mm_).magnitude();
+		/* TODO: change to degrees and test */
+		if (std::abs(target_direc_mm_.angle().degrees() - angle_.degrees()) < 1 && traveled_displacement > target_displacement - 1)
 		{
 			task_abort();
 			left_.spin_at_duty(0);
@@ -68,32 +66,49 @@ void Drive::tick(uint32_t delta_us)
 			const float left_mm_sec = (left_.get_rpm(delta_us) * dimension::wheel_circumference_mm) / 60;
 			const float right_mm_sec = (right_.get_rpm(delta_us) * dimension::wheel_circumference_mm) / 60;
 			const float speed = (left_mm_sec + right_mm_sec) / 2;
-			const float distance_mm = (end_mm_ - position_mm_).magnitude();
-			acceleration_mm_sec2_ = -std::powf(speed, 2) / (2 * distance_mm);
+			const float displacement_mm = (end_mm_ - position_mm_).magnitude();
+			const float acceleration_mm_sec2 = std::powf(speed, 2) / (2 * displacement_mm);
 
 			const float delta_sec = static_cast<float>(delta_us) / 1000000;
-			const float delta_speed = acceleration_mm_sec2_ * delta_sec;
+			const float delta_speed = acceleration_mm_sec2 * delta_sec;
 
-			if (std::abs(delta_speed) >= std::abs(left_target_mm_sec_))
+			if (std::abs(delta_speed) >= std::abs(left_target_mm_sec_) || std::abs(left_target_mm_sec_) < 20)
 				left_target_mm_sec_ = 0;
 			else
-				left_target_mm_sec_ += delta_speed;
+				left_target_mm_sec_ += left_target_mm_sec_ > 0 ? -delta_speed : delta_speed;
 
-			if (std::abs(delta_speed) >= std::abs(right_target_mm_sec_))
+			if (std::abs(delta_speed) >= std::abs(right_target_mm_sec_) || std::abs(right_target_mm_sec_) < 20)
 				right_target_mm_sec_ = 0;
 			else
-				right_target_mm_sec_ += delta_speed;
+				right_target_mm_sec_ += right_target_mm_sec_ > 0 ? -delta_speed : delta_speed;
 
-			std::cout << "acceleration " << acceleration_mm_sec2_ << " mm/sec^2, speed " << speed << " mm/sec" << " target " << left_target_mm_sec_ << " mm/sec" << std::endl;
+			// std::cout << "Acceleration " << acceleration_mm_sec2 << " mm/sec^2, speed " << speed << " mm/sec" << " target " << left_target_mm_sec_ << " mm/sec" << std::endl;
 			fix_position(delta_us);
 		}
 
 		break;
 	}
+	case Task::turn:
+	{
+		const float circumference_mm = 2 * std::numbers::pi_v<float> * turn_radius_mm_;
+		if (std::abs(end_angle_.degrees() - angle_.degrees()) < 2)
+		{
+			target_direc_mm_ = Vector::from_polar(1, end_angle_);
+			right_.spin_at_duty(0);
+			left_.spin_at_duty(0);
+			task_ = Task::none;
+			break;
+		}
+
+		const Angle delta_angle = (task_distance_traveled_mm_ / circumference_mm) * (2 * PI);
+		target_direc_mm_ = Vector::from_polar(1, angle_ + delta_angle);
+		fix_position(delta_us);
+		break;
+	}
 	}
 
 	position_mm_.print();
-	std::cout << " at " << Math::rad2deg(angle_) << std::endl;
+	std::cout << " at " << angle_.degrees() << std::endl;
 }
 
 bool Drive::task_finished() const
@@ -120,6 +135,44 @@ void Drive::linear_drive(float distance_mm, float speed_mm_sec)
 	task_ = Task::linear_drive;
 	right_.spin_at_rpm(rpm);
 	left_.spin_at_rpm(rpm);
+}
+
+void Drive::turn(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec)
+{
+	constexpr float hwd = dimension::wheels_distance_mm / 2;
+	const float d = (end_mm - position_mm_).magnitude();
+	const float r = d / std::sqrtf(2 * (1 - std::cosf(end_angle.get())));
+	const float w = speed_mm_sec / r;
+	const float left_speed = w * (r + hwd);
+	const float right_speed = w * (r - hwd);
+
+	task_ = Task::turn;
+	end_angle_ = end_angle;
+	end_mm_ = end_mm;
+	start_mm_ = position_mm_;
+	task_distance_traveled_mm_ = 0;
+	turn_radius_mm_ = r;
+
+	if (end_angle.is_right_of(angle_))
+	{
+		left_target_mm_sec_ = left_speed;
+		right_target_mm_sec_ = right_speed;
+	}
+	else
+	{
+		left_target_mm_sec_ = right_speed;
+		right_target_mm_sec_ = left_speed;
+	}
+
+	std::cout << "end angle " << end_angle.get() << std::endl;
+	std::cout << "distance " << d << std::endl;
+	std::cout << "turn radius " << turn_radius_mm_ << std::endl;
+	std::cout << "left speed " << left_target_mm_sec_ << std::endl;
+	std::cout << "right speed " << right_target_mm_sec_ << std::endl;
+	std::cout << "radial speed " << w << std::endl;
+
+	right_.spin_at_rpm(mm_sec_to_rpm(right_target_mm_sec_));
+	left_.spin_at_rpm(mm_sec_to_rpm(left_target_mm_sec_));
 }
 
 void Drive::stop(uint32_t delta_us)
@@ -156,8 +209,8 @@ void Drive::fix_position(uint32_t delta_us)
 	constexpr float kp = 350;
 	constexpr float ki = 500;
 
-	const float target_angle = target_direc_mm_.angle();
-	const float error = target_angle - angle_;
+	const float target_angle = target_direc_mm_.angle().get();
+	const float error = target_angle - angle_.get();
 	const float dt_sec = static_cast<float>(delta_us) / 1000000;
 	const float integral = integral_error_ + dt_sec * error;
 

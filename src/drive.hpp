@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include "angle.hpp"
 #include "dv_lib/encoded_motor.hpp"
 #include "dimensions.hpp"
 #include "specifications.hpp"
@@ -38,7 +39,7 @@ public:
 	void task_abort();
 	void linear_drive(float distance_mm, float speed_mm_sec = max_speed_mm_sec);
 	void inplace_turn(float orientation);
-	void turn(const Vector& mid, const Vector& end);
+	void turn(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec);
 
 private:
 	enum class Task : uint8_t
@@ -46,6 +47,7 @@ private:
 		none,
 		linear_drive,
 		stop,
+		turn,
 	};
 
 	static constexpr float safe_stopping_distance_mm = 50;
@@ -55,15 +57,16 @@ private:
 	EncodedMotor& left_;
 	Task task_ = Task::none;
 	Vector position_mm_;
-	float angle_ = 0;
+	Angle angle_ = 0;
 	Vector start_mm_;
-	Vector mid_mm_;
 	Vector end_mm_;
 	Vector target_direc_mm_;
 	float integral_error_ = 0;
 	float left_target_mm_sec_ = 0;
 	float right_target_mm_sec_ = 0;
-	float acceleration_mm_sec2_ = 0;
+	float turn_radius_mm_ = 0;
+	float task_distance_traveled_mm_ = 0;
+	Angle end_angle_ = 0;
 
 	void stop(uint32_t delta_us);
 	[[nodiscard]] static float mm_sec_to_rpm(float speed_mm_sec);
