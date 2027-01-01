@@ -38,6 +38,7 @@ public:
 	void set_radians(float rads);
 	[[nodiscard]] float as_2pi_rads() const;
 	[[nodiscard]] float as_360_degs() const;
+	[[nodiscard]] Angle smallest_difference(const Angle& rhs);
 
 	Angle& operator+=(const Angle& rhs);
 	Angle& operator-=(const Angle& rhs);

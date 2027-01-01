@@ -44,17 +44,28 @@ void Drive::tick(uint32_t delta_us)
 	{
 		const float target_distance = target_direc_mm_.magnitude();
 		const float traveled_distance = (start_mm_ - position_mm_).magnitude();
-		if (traveled_distance > target_distance - safe_stopping_distance_mm)
-			stop(delta_us);
-		else
-			angle_pi_fix(delta_us, (end_mm_ - position_mm_).angle());
+		if (shall_stop_)
+		{
+			if (traveled_distance > target_distance - safe_stopping_distance_mm)
+			{
+				stop(delta_us);
+				break;
+			}
+		}
+		else if (traveled_distance > target_distance - 5)
+		{
+			task_ = Task::none;
+			break;
+		}
+
+		angle_pi_fix(delta_us, (end_mm_ - position_mm_).angle());
 		break;
 	}
 	case Task::stop:
 	{
 		const float target_displacement = (end_mm_ - start_mm_).magnitude();
 		const float traveled_displacement = (position_mm_ - start_mm_).magnitude();
-		if (std::abs(target_direc_mm_.angle().degrees() - angle_.degrees()) < 1 && traveled_displacement > target_displacement - 1)
+		if (std::abs((target_direc_mm_.angle() - angle_).degrees()) < 1 && traveled_displacement > target_displacement - 1)
 		{
 			task_abort();
 			left_.spin_at_duty(0);
@@ -90,11 +101,14 @@ void Drive::tick(uint32_t delta_us)
 	case Task::turn:
 	{
 		const float circumference_mm = 2 * PI * turn_radius_mm_;
-		if (std::abs(end_angle_.degrees() - angle_.degrees()) < 2)
+		if (std::abs((end_angle_ - angle_).degrees()) < 2)
 		{
 			target_direc_mm_ = Vector::from_polar(1, end_angle_);
-			right_.spin_at_duty(0);
-			left_.spin_at_duty(0);
+			if (shall_stop_)
+			{
+				right_.spin_at_duty(0);
+				left_.spin_at_duty(0);
+			}
 			task_ = Task::none;
 			break;
 		}
@@ -120,7 +134,7 @@ void Drive::task_abort()
 	task_ = Task::none;
 }
 
-void Drive::linear_drive(float distance_mm, float speed_mm_sec)
+void Drive::linear_drive(float distance_mm, float speed_mm_sec, bool stop)
 {
 	if (task_ != Task::none)
 		ErrorService::fuck(Error::already_driving, "Cannot give a new drive task while driving. (stop drinking)");
@@ -131,26 +145,28 @@ void Drive::linear_drive(float distance_mm, float speed_mm_sec)
 	target_direc_mm_ = end_mm_ - start_mm_;
 	left_target_mm_sec_ = speed_mm_sec;
 	right_target_mm_sec_ = speed_mm_sec;
+	shall_stop_ = stop;
 	task_ = Task::linear_drive;
 	right_.spin_at_rpm(rpm);
 	left_.spin_at_rpm(rpm);
 }
 
-void Drive::turn_by_high(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec)
+void Drive::turn_by_high(const Vector& relative_end_mm, const Angle& turn_angle, float speed_mm_sec, bool stop)
 {
 	constexpr float hwd = dimension::wheels_distance_mm / 2;
-	const float d = (end_mm - position_mm_).magnitude();
-	const float r = d / std::sqrtf(2 * (1 - std::cosf(end_angle.radians())));
+	const float d = relative_end_mm.magnitude();
+	const float r = d / std::sqrtf(2 * (1 - std::cosf(turn_angle.radians())));
 	const float w = speed_mm_sec / (r + hwd);
 	const float speed1 = speed_mm_sec;
 	const float speed2 = w * (r - hwd);
 
-	turn(end_mm, end_angle, r, speed1, speed2);
+	shall_stop_ = stop;
+	turn(relative_end_mm, turn_angle, r, speed1, speed2);
 
 	std::cout << "destination ";
-	end_mm.print();
+	(relative_end_mm + position_mm_).print();
 	std::cout << std::endl;
-	std::cout << "end angle " << end_angle.degrees() << std::endl;
+	std::cout << "end angle " << (turn_angle + angle_).degrees() << std::endl;
 	std::cout << "distance " << d << std::endl;
 	std::cout << "turn radius " << turn_radius_mm_ << std::endl;
 	std::cout << "left speed " << left_target_mm_sec_ << std::endl;
@@ -205,17 +221,16 @@ void Drive::angle_pi_fix(uint32_t delta_us, const Angle& target_angle)
 	integral_error_ = integral;
 }
 
-void Drive::turn(const Vector& end_mm, const Angle& end_angle, float radius_mm, float speed1, float speed2)
+void Drive::turn(const Vector& relative_end_mm, const Angle& turn_angle, float radius_mm, float speed1, float speed2)
 {
 	task_ = Task::turn;
-	end_angle_ = end_angle;
-	end_mm_ = end_mm;
+	end_angle_ = angle_ + turn_angle;
+	end_mm_ = position_mm_ + relative_end_mm;
 	start_mm_ = position_mm_;
 	task_distance_traveled_mm_ = 0;
 	turn_radius_mm_ = radius_mm;
 
-	const Vector rel_direction = end_mm - position_mm_;
-	const float delta = rel_direction.angle().as_360_degs() - angle_.as_360_degs();
+	const float delta = relative_end_mm.angle().as_360_degs() - angle_.as_360_degs();
 	if (delta > 0 && delta <= 180)
 	{
 		left_target_mm_sec_ = speed1;

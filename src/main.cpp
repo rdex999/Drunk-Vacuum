@@ -82,8 +82,10 @@ int main()
 	Navigator::init(&scanner, &drive);
 
 	// motor_left.spin_at_rpm(30);
-	// drive.linear_drive(15 * 10, 100);
-	drive.turn_by_high({-30, 30}, -0.5 * PI, 200);
+	drive.linear_drive(0.3 * 100 * 10, 200, false);
+	// drive.turn_by_high({-100, 100}, -1 * PI, 200);
+	bool turned = false;
+	int loops = 4;
 
 	constexpr uint32_t freq_hz = 100;
 	uint32_t tick_start_us = time_us_32();
@@ -129,6 +131,19 @@ int main()
 
 		// std::cout << "rpm " << motor_left.get_rpm(delta_us) << std::endl;
 		Navigator::tick(delta_us);
+
+		if (drive.task_finished() && turned && loops > 0)
+		{
+			turned = false;
+			--loops;
+			drive.linear_drive(0.3 * 100 * 10, 200, loops == 0);
+		}
+		if (drive.task_finished() && !turned && loops > 0)
+		{
+			turned = true;
+			--loops;
+			drive.turn_by_high({70, 70}, 1 * PI, 200, loops == 0);
+		}
 
 		const uint32_t tick_time_us = time_us_32() - tick_start_us;
 		sleep_us(std::clamp(1000000 / freq_hz - tick_time_us, 0UL, 1000000 / freq_hz));

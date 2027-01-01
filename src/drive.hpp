@@ -37,8 +37,8 @@ public:
 
 	[[nodiscard]] bool task_finished() const;
 	void task_abort();
-	void linear_drive(float distance_mm, float speed_mm_sec = max_speed_mm_sec);
-	void turn_by_high(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec);
+	void linear_drive(float distance_mm, float speed_mm_sec = max_speed_mm_sec, bool stop = true);
+	void turn_by_high(const Vector& relative_end_mm, const Angle& turn_angle, float speed_mm_sec, bool stop = true);
 
 private:
 	enum class Task : uint8_t
@@ -55,6 +55,7 @@ private:
 	EncodedMotor& right_;
 	EncodedMotor& left_;
 	Task task_ = Task::none;
+	bool shall_stop_ = true;
 	Vector position_mm_;
 	Angle angle_ = 0;
 	Vector start_mm_;
@@ -72,6 +73,6 @@ private:
 	void update_position();
 	void angle_pi_fix(uint32_t delta_us, const Angle& target_angle);
 
-	void turn(const Vector& end_mm, const Angle& end_angle, float radius_mm, float speed1, float speed2);
+	void turn(const Vector& relative_end_mm, const Angle& turn_angle, float radius_mm, float speed1, float speed2);
 };
 } // drunk_vacuum

@@ -19,6 +19,7 @@
 #include "angle.hpp"
 
 #include <cmath>
+#include <iostream>
 
 namespace drunk_vacuum
 {
@@ -70,7 +71,7 @@ float Angle::normalize(float rads)
 	rads = std::fmod(rads, 2 * PI);
 
 	if (rads > PI)
-		rads -= -2 * PI;
+		rads -= 2 * PI;
 
 	else if (rads < -PI)
 		rads += 2 * PI;
