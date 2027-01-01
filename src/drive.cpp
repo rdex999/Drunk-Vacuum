@@ -136,34 +136,16 @@ void Drive::linear_drive(float distance_mm, float speed_mm_sec)
 	left_.spin_at_rpm(rpm);
 }
 
-void Drive::turn(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec)
+void Drive::turn_by_high(const Vector& end_mm, const Angle& end_angle, float speed_mm_sec)
 {
 	constexpr float hwd = dimension::wheels_distance_mm / 2;
 	const float d = (end_mm - position_mm_).magnitude();
 	const float r = d / std::sqrtf(2 * (1 - std::cosf(end_angle.radians())));
-	const float w = speed_mm_sec / r;
-	const float left_speed = w * (r + hwd);
-	const float right_speed = w * (r - hwd);
+	const float w = speed_mm_sec / (r + hwd);
+	const float speed1 = speed_mm_sec;
+	const float speed2 = w * (r - hwd);
 
-	task_ = Task::turn;
-	end_angle_ = end_angle;
-	end_mm_ = end_mm;
-	start_mm_ = position_mm_;
-	task_distance_traveled_mm_ = 0;
-	turn_radius_mm_ = r;
-
-	const Vector rel_direction = end_mm - position_mm_;
-	const float delta = rel_direction.angle().as_360_degs() - angle_.as_360_degs();
-	if (delta > 0 && delta <= 180)
-	{
-		left_target_mm_sec_ = left_speed;
-		right_target_mm_sec_ = right_speed;
-	}
-	else
-	{
-		left_target_mm_sec_ = right_speed;
-		right_target_mm_sec_ = left_speed;
-	}
+	turn(end_mm, end_angle, r, speed1, speed2);
 
 	std::cout << "destination ";
 	end_mm.print();
@@ -174,9 +156,6 @@ void Drive::turn(const Vector& end_mm, const Angle& end_angle, float speed_mm_se
 	std::cout << "left speed " << left_target_mm_sec_ << std::endl;
 	std::cout << "right speed " << right_target_mm_sec_ << std::endl;
 	std::cout << "radial speed " << w << std::endl;
-
-	right_.spin_at_rpm(mm_sec_to_rpm(right_target_mm_sec_));
-	left_.spin_at_rpm(mm_sec_to_rpm(left_target_mm_sec_));
 }
 
 void Drive::stop(uint32_t delta_us)
@@ -224,5 +203,31 @@ void Drive::angle_pi_fix(uint32_t delta_us, const Angle& target_angle)
 	right_.spin_at_rpm(mm_sec_to_rpm(right_target_mm_sec_) - output);
 
 	integral_error_ = integral;
+}
+
+void Drive::turn(const Vector& end_mm, const Angle& end_angle, float radius_mm, float speed1, float speed2)
+{
+	task_ = Task::turn;
+	end_angle_ = end_angle;
+	end_mm_ = end_mm;
+	start_mm_ = position_mm_;
+	task_distance_traveled_mm_ = 0;
+	turn_radius_mm_ = radius_mm;
+
+	const Vector rel_direction = end_mm - position_mm_;
+	const float delta = rel_direction.angle().as_360_degs() - angle_.as_360_degs();
+	if (delta > 0 && delta <= 180)
+	{
+		left_target_mm_sec_ = speed1;
+		right_target_mm_sec_ = speed2;
+	}
+	else
+	{
+		left_target_mm_sec_ = speed2;
+		right_target_mm_sec_ = speed1;
+	}
+
+	right_.spin_at_rpm(mm_sec_to_rpm(right_target_mm_sec_));
+	left_.spin_at_rpm(mm_sec_to_rpm(left_target_mm_sec_));
 }
 } // drunk_vacuum
