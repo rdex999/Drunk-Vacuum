@@ -84,14 +84,11 @@ int main()
 	// motor_left.spin_at_rpm(30);
 	drive.linear_drive(15 * 10, 270);
 
-	uint32_t last_tick_us = time_us_32() - 10;
-	float left_revs = 0;
+	constexpr uint32_t freq_hz = 100;
+	uint32_t tick_start_us = time_us_32();
+	uint32_t delta_us = 1000000 / freq_hz;
 	while (true)
 	{
-		const uint32_t tick_start_us = time_us_32();
-		const uint32_t delta_us = tick_start_us - last_tick_us;
-		last_tick_us = tick_start_us;
-
 		if (Interface::Action action = interface.tick(); action != Interface::Action::none)
 		{
 			switch (action)
@@ -133,9 +130,11 @@ int main()
 		Navigator::tick(delta_us);
 
 		const uint32_t tick_time_us = time_us_32() - tick_start_us;
+		sleep_us(std::clamp(1000000 / freq_hz - tick_time_us, 0UL, 1000000 / freq_hz));
 
-		constexpr uint32_t freq = 100;
-		sleep_ms(std::clamp(1000 / freq - tick_time_us, 0UL, 1000 / freq));
+		const uint32_t now_us = time_us_32();
+		delta_us = now_us - tick_start_us;
+		tick_start_us = now_us;
 	}
 
 	return 0;

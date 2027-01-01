@@ -154,7 +154,7 @@ void Drive::update_position()
 void Drive::fix_position(uint32_t delta_us)
 {
 	constexpr float kp = 350;
-	constexpr float ki = 1000;
+	constexpr float ki = 500;
 
 	const float target_angle = target_direc_mm_.angle();
 	const float error = target_angle - angle_;
